@@ -165,11 +165,12 @@ Allied Tactical AI players coordinate instead of launching independent attacks b
 
 Team behavior:
 
-- Small maps use one shared assembly point.
-- Medium maps use two shared assembly points.
-- Large maps use three shared assembly points.
+- The Red Alert tactical profile keeps three shared attack restock points active by default.
 - Assembly points are placed about 25 percent from the team base center toward enemy bases.
-- Local attack pools launch when at least 25 team ground units are assembled.
+- Local attack pools launch when at least 25 team ground units are assembled at their point.
+- Each launched pool uses its own lateral attack lane around the weakest enemy base so the three pools do not collapse into one center combat zone.
+- After launch, the same assembly point remains a restock queue, waits for the launched wave to clear below half strength near the point, and then fills back to 25 for the next wave.
+- Tanya/commando escorts are included when available; a shortage is logged instead of blocking a fully stocked 25-unit pool after hard fights.
 - Team-launched attack groups also receive moving-fire refresh orders, with
   artillery kept under the same static-target discipline as local missions.
 - Emergency defense overrides assembly and pulls at least 25 nearby allied units when possible.
