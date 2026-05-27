@@ -27,7 +27,7 @@ The Tactical AI keeps OpenRA's normal production and base-building systems, but 
 | Defense | Reactive protection squads | Base perimeter posture, critical-building guards, base-wide alert response, pooled allied defense |
 | Retreat/refit | Limited flee behavior | Mission-aware retreat/refit when force health or critical roles fail |
 | Artillery | Can waste shots into moving targets | Fire discipline: static targets, stationary visible units, or dense/stable combat areas only |
-| Air power | Air squads act separately | Aircraft patrol allied base perimeters, strike in same-type groups, and avoid unsupported single attacks except scouting |
+| Air power | Air squads act separately | Aircraft patrol allied base perimeters aggressively, then 10 same-type attack aircraft form flanking hold-fire strike packages against the weakest defended enemy base |
 | Naval units | Naval squads can idle or act separately | Combat ships patrol/scan in mixed groups; transports wait safely until assigned |
 | Special units | Mostly normal unit behavior | Engineers, spies, thieves, Tanya/commandos, transports, and guards form special-operation teams |
 | Team play | Allied AIs mostly operate independently | Allied Tactical AIs share assembly points, pooled defense quotas, emergency response, and cash-truck sharing |
@@ -118,7 +118,10 @@ Important behavior changes:
 - Attack groups require Tanya/commando escorts when configured.
 - Artillery no longer leads assaults and no longer wastes shots on moving harvesters.
 - Cheap soldiers can scout outward in deterministic radial sweeps.
-- Aircraft patrol team bases while waiting for assignments.
+- Aircraft patrol team bases aggressively while waiting for assignments, but
+  10 same-type attack aircraft can form a focused strike package that flies
+  flanking/rear waypoints around known anti-air and ignores distractions until
+  the final target order.
 - Ships move and scan instead of sitting in one water cell.
 - Naval transports remain safer and separate unless assigned to insertion work.
 
