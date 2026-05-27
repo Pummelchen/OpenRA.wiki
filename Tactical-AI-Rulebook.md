@@ -39,6 +39,7 @@ decision, the lower-numbered rule has priority.
 | 13 | Static defenses are biased toward the enemy-facing base edge. | The tactical Red Alert profile uses a 70 percent strong-side defense target. |
 | 14 | Naval and attack-air patrols are refreshed continuously. | Combat-capable ships and aircraft receive recurring scan/patrol orders instead of idling. |
 | 15 | Artillery prefers static targets or stable combat areas. | Order helpers avoid wasting siege fire on fast moving targets such as harvesters. |
+| 16 | Timed team all-in waves alternate teams and keep feeding new combat production to the active rear-base target. | Team coordination opens a deterministic team window every 10 minutes, commits eligible combat units, and recruits new attack units for the next 5 minutes. |
 
 ## Protected Unit Rules
 
@@ -66,6 +67,30 @@ Aircraft on patrol may override everything for detected nuclear or demolition
 trucks. They do not receive individual ordinary target orders against random
 vehicles or buildings while waiting for a ten-aircraft strike group.
 
+Chinook-style air transports are capped to three tactical standby transports
+per Red Alert tactical player. They land inside the base and load Tanya,
+engineer, and rocket soldier passengers (`e7`, `e6`, `e3`) for rear-area
+capture and demolition missions. Extra unassigned air transports are ordered to
+land rather than hover empty.
+
+Special-operations air insertions use flanking waypoints scored against known
+anti-air coverage before unloading behind enemy lines.
+
+## Timed Team All-In Rules
+
+The team coordinator starts a deterministic all-in clock after the first 10
+minutes. One team owns each 10-minute window; the next window rotates to the
+next team. During its five-minute reinforcement period, each tactical computer
+player on that team commits eligible infantry, vehicles, aircraft, and naval
+combat units toward a terrain point behind the farthest enemy base. Newly
+produced combat units join the same target while the reinforcement period is
+open.
+
+Protected support units, engineers, spies, harvesters, repair units, and air or
+naval transports do not join this all-in pool. Once committed, all-in attackers
+keep receiving aggressive orders and are only removed from the wave when they
+die.
+
 ## Economy Rules
 
 Building repair funding is priority 1. Unit production may pause while damaged
@@ -84,5 +109,5 @@ Future Tactical AI changes should update this rulebook first, then route the
 affected code through `TacticalRulebook` instead of duplicating local actor
 filters. Current integration points include force selection, role
 classification, mission selection, team assembly and refills, tactical posture,
-aircraft targeting, neural advisor constraints, repair priority, and harvester
-routing.
+aircraft targeting, air transport standby loading, timed team all-in waves,
+neural advisor constraints, repair priority, and harvester routing.
