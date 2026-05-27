@@ -88,6 +88,17 @@ The audit fixed the following issues:
 - Save/load documentation and code comments now describe the current behavior:
   transient tactical state is rebuilt and re-evaluated after load instead of
   being treated as saved simulation state.
+- Repair-only support units such as mechanics are now classified as repair
+  assets instead of ground combat units when their armament can only target
+  allies. This keeps mechanics out of attack pools while preserving them for
+  refit and support demand.
+- Cloak detectors are now explicitly tagged with the detector role, improving
+  force-role reporting and future mission selection without changing combat
+  behavior.
+- Special-operations and amphibious boarding now distribute passengers across
+  available transports using deterministic cargo-capacity accounting before
+  queuing `EnterTransport` orders. This prevents over-ordering one transport
+  while other transports remain unused.
 
 Validation performed for this audit:
 
