@@ -4,24 +4,30 @@
 - [[Tactical AI System|Tactical-AI-System]]
 - [[Tactical AI README|Tactical-AI-README]]
 
-### Phases
+### Architecture
 
-- [[00 Current AI Map|Tactical-AI-00-current-ai-map]]
-- [[01 Logging|Tactical-AI-01-logging]]
-- [[02 Scaffold|Tactical-AI-02-scaffold]]
-- [[03 World Model|Tactical-AI-03-world-model]]
-- [[04 Terrain|Tactical-AI-04-terrain]]
-- [[05 Force Registry|Tactical-AI-05-force-registry]]
-- [[06 Mission Board|Tactical-AI-06-mission-board]]
-- [[07 First Behavior|Tactical-AI-07-first-behavior]]
-- [[08 Raiding|Tactical-AI-08-raiding]]
-- [[09 Air Support|Tactical-AI-09-air-support]]
-- [[10 Naval|Tactical-AI-10-naval]]
-- [[11 Defense Traps|Tactical-AI-11-defense-traps]]
-- [[12 Production Intent|Tactical-AI-12-production-intent]]
-- [[13 Playbooks|Tactical-AI-13-playbooks]]
-- [[14 Offline Analysis|Tactical-AI-14-offline-analysis]]
-- [[15 Demo Mode|Tactical-AI-15-demo-mode]]
-- [[16 Neural Networks|Tactical-AI-16-neural-networks]]
-- [[17 Adaptive Training|Tactical-AI-17-adaptive-training]]
-- [[18 Audit|Tactical-AI-18-audit]]
+- [[Current AI Map|Tactical-AI-Current-AI-Map]]
+- [[Commander Scaffold|Tactical-AI-Commander-Scaffold]]
+- [[World Model and Intel|Tactical-AI-World-Model-and-Intel]]
+- [[Terrain and Route Risk|Tactical-AI-Terrain-and-Route-Risk]]
+- [[Force Registry|Tactical-AI-Force-Registry]]
+- [[Mission Board|Tactical-AI-Mission-Board]]
+
+### Core Behavior
+
+- [[First Behavior|Tactical-AI-First-Behavior]]
+- [[Raiding|Tactical-AI-Raiding]]
+- [[Air and Support Powers|Tactical-AI-Air-and-Support-Powers]]
+- [[Naval Operations|Tactical-AI-Naval-Operations]]
+- [[Defense, Traps, and Counterattack|Tactical-AI-Defense-Traps-and-Counterattack]]
+- [[Production Intent|Tactical-AI-Production-Intent]]
+- [[Playbooks|Tactical-AI-Playbooks]]
+
+### Operations
+
+- [[Logging|Tactical-AI-Logging]]
+- [[Offline Analysis|Tactical-AI-Offline-Analysis]]
+- [[Demo Mode|Tactical-AI-Demo-Mode]]
+- [[Neural Networks|Tactical-AI-Neural-Networks]]
+- [[Adaptive Skirmish Training|Tactical-AI-Adaptive-Skirmish-Training]]
+- [[Audit|Tactical-AI-Audit]]
