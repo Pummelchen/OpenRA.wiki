@@ -245,10 +245,10 @@ Primary C# implementation lives under:
 OpenRA.Mods.Common/Traits/BotModules/TacticalAI/
 ```
 
-Local documentation lives under:
+Detailed documentation is published in the repository wiki:
 
 ```text
-docs/tactical-ai/
+https://github.com/Pummelchen/OpenRA/wiki
 ```
 
 ## Practical Benefits

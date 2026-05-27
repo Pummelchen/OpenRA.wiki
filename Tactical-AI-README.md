@@ -1,0 +1,416 @@
+# Tactical AI
+
+The Tactical AI is a deterministic OpenRA bot module for Red Alert skirmish testing.
+
+## Enable
+
+New Red Alert skirmish games default to the `Tactical AI` bot type because it
+is the first bot declared in `mods/ra/rules/ai.yaml`. Existing saved skirmish
+settings may still restore their previously selected bot type.
+
+YAML type:
+
+```yaml
+Type: tactical
+```
+
+Configuration lives in `mods/ra/rules/ai.yaml` under `TacticalCommanderBotModule`.
+
+Direct launch for soak testing:
+
+```sh
+./launch-game.sh Game.Mod=ra Launch.Skirmish=<map-uid>
+```
+
+`Launch.Skirmish` starts a local skirmish server on the chosen map and applies
+the saved Red Alert skirmish settings from the user support directory.
+
+## Profiles
+
+Doctrine profiles:
+
+- `balanced`
+- `aggressive`
+- `defensive`
+- `raider`
+- `airpower`
+- `naval`
+- `ambush`
+
+Difficulty profiles:
+
+- `easy`
+- `normal`
+- `hard`
+- `expert`
+- `university_demo`
+
+Difficulty changes reaction delay, mission budget, intel threshold, retreat discipline, support-power precision, and risk tolerance. It does not grant hidden information by default.
+
+## Logging
+
+The tactical Red Alert test profile enables debug logging with `LoggingEnabled: true`. Logs use OpenRA's normal debug log channel and begin with `TacticalAI`.
+
+Useful scripts:
+
+```sh
+python3 tools/tactical-ai/summarize_match.py openra.log
+python3 tools/tactical-ai/export_logs.py openra.log tactical.jsonl
+python3 tools/tactical-ai/generate_aar_prompt.py openra.log
+python3 tools/tactical-ai/map_annotation_report.py openra.log
+python3 tools/tactical-ai/adaptive_trainer.py --watch --backend auto --directory tactical-ai-training --player Multi0
+python3 tools/tactical-ai/adaptive_trainer.py --self-test --backend all --memory-budget-mb 1024 --epochs 1
+python3 tools/tactical-ai/run_skirmish_benchmark.py --dry-run --map 5cf5305b4be09af11bf060636b06c3974edc118b
+```
+
+External model servers are not used by the Tactical AI runtime.
+
+## Replay Safety
+
+The Tactical AI issues only normal OpenRA orders. It does not directly mutate world state. It avoids wall-clock time, live model calls, and hidden enemy information unless an explicit debug flag is enabled.
+
+## Playbooks
+
+Phase 13 provides built-in default playbooks and an optional validated YAML
+`Playbooks` block under `TacticalCommanderBotModule`. Use it to tune doctrine
+tags, map features, mission phases, abort/success conditions, role filters,
+utility labels, and fallback mission while keeping mission execution
+deterministic.
+
+## Tactical Neural Networks
+
+Each tactical bot/player owns an independent deterministic neural coordinator:
+
+- a multilayer LSTM-style recurrent network for whole-plan tempo, defense,
+  recon, raid, air, naval, and ambush bias
+- an attention-style network for contact focus, role priorities, and per-unit
+  instruction labels
+- a spatial graph network for route risk, staging, fallback, chokepoints,
+  landing zones, naval lanes, and local unit-threat relationships
+- a deterministic online OpenRA learner that updates bounded mission and role
+  bias every few minutes from fair in-game telemetry
+
+The mission board consumes the combined network directive as a bounded utility
+bias. Unit selectors use the per-unit instruction priorities while still
+issuing only normal OpenRA orders.
+
+These models are trained and guided only by OpenRA match state, maps, rules,
+logs, and synthetic game heuristics. They do not ingest real-world combat
+manuals, radar feeds, surveillance data, or operational military procedures.
+
+## State Ownership
+
+Every Tactical AI player owns a separate `TacticalAIState`. There is no shared
+mutable tactical state between computer players. Abstract doctrine-inspired
+tactical information is split across the per-player `WorldModel`, `IntelMap`,
+`TerrainGraph`, `ForceRegistry`, `MissionBoard`, `ProductionIntent`, and
+`TacticalNeuralCoordinator`. Unit-level role knowledge and current tactical
+assignment live in `ForceRegistry`; whole-plan mission state lives in
+`MissionBoard`.
+
+## Resource Budgeting
+
+`TacticalAIResourceBudget` automatically scales Tactical AI work when many
+tactical computer players are active. It is deterministic and per-player; it
+does not use shared mutable static counters. At higher load it increases
+high-level think, mission, neural, support-power, logging, and adaptive-training
+intervals, reduces spatial graph contacts/passes, suppresses demo annotation
+export, and prevents per-player Python trainer process launches.
+
+Each deterministic model advisor has a configurable soft RAM budget. Red Alert
+uses `NeuralModelSoftMemoryBudgetMB: 1024` for each of the three in-engine
+advisor instances owned by a Tactical AI player. This is a planning envelope,
+not an OS hard kill limit; the C# models are intentionally much smaller. The
+budget tracks aggregate planned model memory and applies high-load throttles
+when the configured soft pool would be exceeded.
+
+The Red Alert profile is configured so 10 tactical computer players run in the
+`High` tier: the three in-engine models remain active, but graph contact count,
+message passing, logs, and adaptive trainer work are capped for normal gameplay
+on machines such as an Apple M3 MacBook Pro with 24 GB RAM.
+
+## Adaptive Training
+
+Two training paths exist:
+
+- deterministic in-engine online training, enabled for Tactical AI and
+  replay-safe because it uses fixed-point integer updates from fair OpenRA
+  telemetry
+- optional Python PyTorch/TensorFlow adaptive training, intended for skirmish
+  demo/tuning runs and kept in `Shadow` mode by default for replay safety
+
+`Live` external adaptive mode can apply imported trainer feedback as bounded
+mission, role, and unit bias, but it is not replay-deterministic.
+
+The Python trainer includes a deterministic self-test that exercises PyTorch,
+TensorFlow, and heuristic fallback paths when available, writes a temporary
+directive, and verifies mission/role coverage against the current in-engine
+mission surface.
+
+## Production Intent
+
+Tactical production intent is integrated with both existing production systems.
+Unit requests go through `IBotRequestUnitProduction`; structure requests go
+through `IBotRequestBuildingProduction` on `BaseBuilderBotModule`. The Tactical
+AI filters requests against currently buildable queue items first, then the
+normal builders enforce cash, queue availability, actor limits, actor delays,
+power checks, placement, and ordinary OpenRA orders.
+
+The Red Alert tactical skirmish profile uses its own `UnitBuilderBotModule`
+configuration instead of sharing the normal AI builder weights. Infantry remains
+available for scouting, anti-air, capture, infiltration, and support, but the
+default budget is biased toward vehicles from the start: heavy tanks, mammoth
+tanks where legal, Tesla/chrono/MAD tanks where legal, artillery, V2 launchers,
+and supporting vehicles. `HeavyVehicleProductionActorTypes` preserves the
+preferred deterministic order used when tactical intent asks for tanks,
+artillery, mobile reserve, or core combat mass.
+
+Key-building defense is part of production intent. The Red Alert tactical
+profile separately requests close anti-air, bunker/land-defense, and sparse
+wall/fence hardening for construction yards, production, economy, power, radar,
+tech, and superweapon structures. These local guards do not count toward the
+outer-perimeter defense budget. LSTM, attention, spatial-graph, and adaptive
+base-defense mission bias can raise or lower the priority of these requests,
+while the normal builders still enforce legality and placement.
+
+The tactical profile also requests resilient infrastructure. It maintains a
+25 percent generated-power reserve above current base drain, then starts the
+late-game redundancy push before the 15-minute target so the base can reach at
+least three radars, three weapon factories, three infantry-production
+buildings, and three construction yards through MCV production. Faction-legal
+airfields, helipads, and naval yards are requested up to five each, with naval
+redundancy gated by naval-relevant maps or existing naval production. Scattered
+bunker demand protects against paratroopers while still using normal tactical
+defense placement.
+
+## Defensive Posture And Assault Gate
+
+The Red Alert tactical profile keeps unassigned forces active while it builds a
+major attack group. Unassigned attack-capable aircraft are grouped by actor
+type and, every 250 ticks, receive a refreshed perimeter-loop waypoint around
+the current allied base footprint. The loop is recalculated from live team
+buildings, so it adjusts as bases expand, shrink, or lose structures; transport
+aircraft are excluded until assigned to insertion work. Naval combat units form
+mixed-type patrol groups, with up to five ships of each actor type per group,
+and receive recurring shore/sea scan or support orders instead of holding one
+idle water cell. Naval transports are excluded from those combat patrols and
+wait in safer water away from shore until a transport mission needs them.
+Ground combat units form a base perimeter with most units posted toward the
+highest known enemy danger axis and the remaining units guarding construction,
+production, economy, power, radar, tech, and defense buildings. Cheap scout
+soldiers are sent in deterministic radial sweeps to map edges to reveal terrain
+faster. Attack-capable aircraft remain aggressive while patrolling allied base
+loops, but switch to hold-fire discipline once assigned to a strike ingress.
+
+Most offensive enemy-base operations are gated by force mass: at least 50
+available ground combat units, including 20 configured tank-role units and 30
+supporting units, must be ready before raids, assaults, support actions,
+amphibious attacks, or counterattacks start. Reconnaissance, defensive posture,
+and deliberate 10-aircraft same-type `AirStrike` packages remain allowed below
+that ground-force threshold.
+
+Artillery and V2-style siege units use stricter fire discipline than the mobile
+screen. Tactical AI assigns them to static buildings, defenses, production,
+tech, currently stationary visible units, or stable high-density combat areas.
+When a mission target is a mobile economy unit such as a harvester, artillery is
+kept on hold-fire and moved to a support cell instead of wasting long reloads on
+a moving target.
+
+Harvester control now has a tactical safety layer separate from combat
+missions. The tactical Red Alert harvester module prefers ore patches near
+own/allied bases, avoids visible enemy combat zones, and spreads harvesters
+across nearby safe resource cells instead of repeatedly stacking them around one
+ore patch. Harvesters remain excluded from combat missions and return to docks
+when attacked.
+
+Aircraft patrols are deliberately spaced instead of grouped into one bulk loop.
+Unassigned attack aircraft and helicopters fly hold-fire patrol points around
+the live allied base footprint, then explicitly attack only high-value vehicles
+or buildings. Walking infantry are ignored by aircraft target selection. A
+detected nuclear/demolition truck overrides all aircraft patrol and mission
+roles so attack-capable aircraft immediately intercept it from fair visible or
+radar/intel contact.
+
+Damaged vehicles and aircraft can leave active missions once they fall to the
+configured health threshold, currently 50 percent. They are ordered to repair,
+resupply, return to base, or fall back, and the mission board tries to add
+replacement units with comparable role and firepower so attack groups do not
+quietly shrink below their intended strength.
+
+Chinook-style air transports are treated as logistics assets, not empty attack
+units. The posture manager keeps up to five loaded air transports on standby
+near the central base area, refills them with rifle/rocket/Tanya-style
+passengers, and keeps damaged transports in the repair/refit flow. Special
+operations transports unload behind enemy lines, then return to base for repair
+and reload instead of loitering in the combat zone.
+
+Engineer operations now include oil-field work. Guarded engineer teams can
+capture visible oil assets and repair damaged allied oil fields when possible.
+Oil assets are included in key-building defense demand so captured fields can
+receive land/air defense coverage through normal base-builder placement.
+
+Mobile ground attackers receive periodic moving-fire refresh orders during
+assault, raid, counterattack, and coordinated team-attack execution.
+Non-artillery units keep advancing through the combat area on alternating slight
+angles, while artillery remains governed by static-target and stable-area fire
+discipline. This reduces long static stand-offs where both sides stop and trade
+shots in place.
+
+Direct `AirStrike` missions are separate from scouting flights. They require at
+least 10 ready attack aircraft of the same actor type before the Tactical AI
+approves the strike group. The target is the weakest defended known enemy base,
+not just the nearest visible contact. The wing flies deterministic flanking and
+rear ingress waypoints around known anti-air contacts using the configured
+security margin, stays on hold-fire during ingress so it ignores distractions,
+and only attacks once it reaches the final approach.
+
+Static base construction now uses the same tactical posture idea. Key buildings
+receive local air and land defenses inside the base, then perimeter defenses are
+placed with roughly 60 percent of new coverage biased toward the currently most
+dangerous visible/remembered enemy axis and the rest spread across weaker
+sectors. When an expanded base leaves defense buildings neither guarding a key
+building nor contributing to the outer perimeter, the builder can sell one at a
+time while the base is not under visible attack to recover cash and power.
+Walls, fences, and sandbags are requested only as sparse hardening near suitable
+key buildings and avoid factory, refinery, and naval-production flow cells.
+The Red Alert rules extend defense and wall adjacency for skirmish so tactical
+bots and human players can place remote defense clusters beyond the compact
+base footprint. Tactical AI uses those clusters as controlled forward defense
+points rather than as a replacement for key-building protection, and the final
+bot placement resolver now validates those tactical remote cells instead of
+dropping them at order resolution.
+Tactical MCVs use the constrained MCV manager instead of the normal expansion
+manager, so construction vehicles deploy near the main base rather than driving
+to remote map-wide expansion targets.
+
+## Team Coordination
+
+When two or more Tactical AI players are allied, individual offensive missions
+are suppressed and each bot computes the same deterministic team assembly
+points from team home positions, enemy home positions, and map size. The Red
+Alert profile keeps three shared restock points alive by default, even on
+smaller maps, while the engine setting can still lower that for other mods.
+Each point is placed about 25 percent of the way from the team base center
+toward the enemy team center, then shifted sideways for multiple points.
+
+Ground mobile units that are not harvesters, MCVs, aircraft, ships, cash
+trucks, mine layers, engineers, or spies/thieves are reserved for these shared
+assembly points. Tanya/commando-style units are now eligible assembly escorts,
+and each local launch includes two to three of them when enough are available.
+When 25 team ground units are assembled at one point, each local bot sets its
+own physically assembled
+contribution to aggressive stance and attack-moves it toward the weakest known
+enemy base. A commando shortfall is logged but no longer blocks a stocked
+25-unit pool from launching after heavy losses. Each full pool uses a separate
+lateral attack lane around the enemy base target so the three groups do not
+collapse into one center fight. After a launch, the same assembly point remains
+active as a restock queue, waits until the launched wave has cleared below half
+strength near the point, and then starts filling back to 25. Protected engineer
+support teams are reserved outside this attack pool. Up to six local teams are formed
+around one engineer, rifle guards, rocket guards, and two to three
+Tanya/commando-style guards; up to three full teams trail launched attacks at a
+safe distance and attempt normal `CaptureActor` or `C4` orders only against
+visible suitable buildings near the attack target. Incomplete or extra teams
+hold inside base reserve until they reach full size. Base defense and
+retreat/refit can still preempt these reservations, so an attacked base can pull
+units away from assembly.
+
+Team defense pooling is enabled by default for Tactical AI allies. Each player
+reserves a configured share of its eligible ground combat force for allied base
+perimeters before the remaining units contribute to team assembly. The Red
+Alert profile reserves 30 percent locally, distributes pooled defenders across
+all allied base perimeters, and gives the weakest allied base a 20 percent
+extra quota weight.
+
+Team emergency defense has priority over assembly and normal defense quotas. If
+a team-base section is attacked or visible enemy combat appears near an allied
+base, each Tactical AI scans outward from the attack cell until the nearest
+selected allied mobile response force reaches 25 units or the maximum scan
+radius is reached. Each player orders its own selected responders to the threat,
+excluding construction vehicles, harvesters, buildings, and cash trucks. When
+the threat is no longer visible for the quiet interval, those responders are
+released back into the normal attack pools and perimeter-defense quotas.
+
+Cash-truck sharing is enabled for team games. The richest Tactical AI teammate
+orders available `truk` actors to deliver cash to the poorest allied economy
+when the team cash/resource gap is large enough. This uses the normal
+`DeliverCash` order and does not directly mutate player resources.
+
+When an enemy attacks the base or perimeter, Tactical AI raises a base-wide
+alert. In-base mobile tactical units, aircraft, naval combat units near the
+base, specialists, and repair/support units receive normal stance and movement
+orders toward the threat so they do not sit idle while the base is under attack.
+Emergency perimeter support may use paratroopers or airstrike-style powers;
+superweapons are explicitly excluded from this alert response.
+Attack notifications also update the defense-construction focus when a building
+or base/perimeter section is hit, so the next tactical static defenses are
+biased toward the attacked sector.
+
+The tactical profile also keeps a side reserve for a surprise assault. It
+accumulates 25 configured tank-role units and 20 rocket soldiers, parks them at
+a side staging area away from the main defense axis, and commits them as a
+direct `SurpriseAssault` once complete. The group is put into attack-anything
+stance before moving and retreats only on the same visible superior-defense
+guardrail used by committed major assaults.
+
+## Special Operations
+
+Specialist units are modeled as ordinary OpenRA game roles. Tanya is classified
+as commando/special forces, engineers as capture specialists, and spies/thieves
+as infiltrators. The Red Alert tactical profile asks the existing production
+modules for these units plus Chinook, landing craft, or APC transports when a
+known enemy building is valuable and weakly guarded.
+
+Engineers that are walking or standing on the map receive continuous close
+guards outside the normal perimeter budget: one configured rifle soldier and
+one configured rocket soldier if those infantry are available. These escorts
+use normal aggressive stance and movement orders, are reserved away from scout
+and perimeter posture tasks, and production intent requests missing guard
+infantry until the live engineer count is covered.
+
+`EngineerCapture` missions are allowed below the 50-unit enemy-base assault
+gate because they are small infiltration/capture attempts rather than main-base
+attacks. The mission board chooses high-value production, tech, economy, power,
+radar, and construction targets from fair intel, selects a rear/flank insertion
+cell, and rejects the mission if known target guards, air-defense exposure, or
+naval-route threat exceed the configured limits.
+
+Execution uses only normal orders. Specialists board with `EnterTransport`,
+transports move to the selected insertion area, cargo unloads with `Unload`, and
+the team executes `C4`, `CaptureActor`, or `Infiltrate` depending on unit role.
+If the objective becomes too heavily defended, the mission aborts into
+retreat/refit.
+
+Team-coordinated engineer support is separate from transport insertion.
+Engineers do not join the 25-unit ground attack pool. Instead, when a team
+assembly attack has launched, full protected engineer support teams trail the
+main force by the configured distance, keep their guards in attack-anything
+stance, and only move in for capture or demolition when the visible local threat
+stays within the configured limit. This keeps engineers available for capture
+work without making them part of the main assault body.
+
+## Special Utility Units
+
+Red Alert tactical skirmish production now includes the practical military
+special units already present in OpenRA rules: Tanya, engineers, spies, thieves,
+medics, mechanics, minelayers, mobile gap generators, radar jammers, demo
+trucks, chrono tanks, MAD tanks, and transports where faction prerequisites
+allow them. The normal production queues still enforce faction, tech, map, and
+unit-limit legality.
+
+`MinelayerBotModule@tactical` is enabled for the Tactical AI profile. Minelayers
+are produced through normal vehicle production, move out through the existing
+minelayer bot module, and lay minefields outside the base while respecting
+enemy/allied avoidance filters.
+
+## Production Notes
+
+Milestones 1-5 are implemented as deterministic in-engine systems with
+practical mission executors. Mission selection uses scored proposals with
+doctrine, difficulty, playbook, readiness, risk, and stale-intel inputs. Land,
+naval, and air forces are kept in separate readiness pools so tactical missions
+do not consume the wrong role class.
+
+For production validation, run `run_skirmish_benchmark.py` across the target
+map pool, inspect `summary.json`/`summary.md`, and then run replay and AAR
+analysis passes. Tune the YAML playbooks from the generated logs.
