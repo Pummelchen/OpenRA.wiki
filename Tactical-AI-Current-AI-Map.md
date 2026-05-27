@@ -4,9 +4,9 @@ This note records the Phase 0 baseline for adding a deterministic tactical comma
 
 ## Build Baseline
 
-- macOS 26.5 on arm64 was validated with the .NET 8 SDK installed under `~/.dotnet`.
-- `make DOTNET="$HOME/.dotnet/dotnet"` builds Release successfully.
-- `make tests DOTNET="$HOME/.dotnet/dotnet"` passes the NUnit suite.
+- macOS 26 on arm64 was validated with the .NET 9 SDK installed under `/usr/local/share/dotnet`.
+- `make DOTNET=/usr/local/share/dotnet/dotnet` builds Release successfully.
+- `make tests DOTNET=/usr/local/share/dotnet/dotnet` passes the NUnit suite.
 - Red Alert content exists locally under `~/Library/Application Support/OpenRA/Content/ra/v2`.
 - `./utility.sh ra --check-yaml` and `./utility.sh ra-content --check-yaml` validate the Red Alert rules and content-manager YAML.
 
