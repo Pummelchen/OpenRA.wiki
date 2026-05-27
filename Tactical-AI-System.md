@@ -121,7 +121,9 @@ Important behavior changes:
 - Aircraft patrol team bases aggressively while waiting for assignments, but
   10 same-type attack aircraft can form a focused strike package that flies
   flanking/rear waypoints around known anti-air and ignores distractions until
-  the final target order.
+  the final target order. These packages are allowed through the mission
+  capacity gate so air pressure is not blocked by unrelated strategic ground
+  missions.
 - Ships move and scan instead of sitting in one water cell.
 - Naval transports remain safer and separate unless assigned to insertion work.
 
@@ -136,6 +138,9 @@ The Tactical AI keeps a stronger defensive posture than default OpenRA AI:
 - Team defense pools allied defenders and adds extra coverage around the weakest allied base.
 - Key buildings request close anti-air and land defenses.
 - Perimeter defenses bias toward the current danger axis.
+- Remote tactical defense clusters are validated through the bot placement
+  path, so forward defense cells selected by the base builder survive final
+  order resolution.
 - Obsolete inner defenses can be sold when they no longer guard key assets or the perimeter.
 - Power generation aims for a reserve above current drain.
 - Late-game redundancy requests more radars, factories, barracks, construction yards, airfields, helipads, and naval yards when legal.
