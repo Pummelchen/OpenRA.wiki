@@ -102,9 +102,9 @@ The audit fixed the following issues:
 
 Validation performed for this audit:
 
-- `python3 -m compileall tools/tactical-ai`
+- `python3 -m py_compile tools/tactical-ai/*.py`
 - `python3 tools/tactical-ai/adaptive_trainer.py --self-test --backend heuristic --memory-budget-mb 1024 --epochs 1`
 - `git diff --check`
-- `make all DOTNET="$HOME/.dotnet/dotnet"`
-- `PATH="$HOME/.dotnet:$PATH" make test DOTNET="$HOME/.dotnet/dotnet"`
-- `PATH="$HOME/.dotnet:$PATH" make tests DOTNET="$HOME/.dotnet/dotnet"`: 489 passed, 2 skipped, 0 failed
+- `make check DOTNET=/usr/local/share/dotnet/dotnet`
+- `make test DOTNET=/usr/local/share/dotnet/dotnet`
+- `make tests DOTNET=/usr/local/share/dotnet/dotnet`: 489 passed, 2 skipped, 0 failed
