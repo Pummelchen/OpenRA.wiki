@@ -27,9 +27,11 @@ The Tactical AI keeps OpenRA's normal production and base-building systems, but 
 | Defense | Reactive protection squads | Base perimeter posture, critical-building guards, base-wide alert response, pooled allied defense |
 | Retreat/refit | Limited flee behavior | Mission-aware retreat/refit when force health or critical roles fail |
 | Artillery | Can waste shots into moving targets | Fire discipline: static targets, stationary visible units, or dense/stable combat areas only |
-| Air power | Air squads act separately | Aircraft patrol allied base perimeters aggressively, then 10 same-type attack aircraft form flanking hold-fire strike packages against the weakest defended enemy base |
+| Air power | Air squads act separately | Aircraft patrol allied base perimeters in spaced hold-fire loops, ignore infantry, intercept nuclear/demolition trucks immediately, and form 10 same-type flanking strike packages against the weakest defended enemy base |
 | Naval units | Naval squads can idle or act separately | Combat ships patrol/scan in mixed groups; transports wait safely until assigned |
 | Special units | Mostly normal unit behavior | Engineers, spies, thieves, Tanya/commandos, transports, and guards form special-operation teams |
+| Harvesters | Can cluster around one patch and wander into danger | Tactical harvesters prefer safe ore near team bases, spread across available patches, avoid visible combat zones, and stay out of combat tasks |
+| Repair/refit | Damaged assets often stay with the blob | Damaged vehicles and aircraft peel off at the configured threshold and the mission board refills with comparable firepower |
 | Team play | Allied AIs mostly operate independently | Allied Tactical AIs share assembly points, pooled defense quotas, emergency response, and cash-truck sharing |
 | Production intent | YAML production weights dominate | Tactical demand requests more vehicles, heavy tanks, artillery, redundancy, anti-air, key defenses, air/naval production |
 | Explainability | Limited tactical reasoning output | AAR/debug logging records mission proposals, decisions, unit assignments, orders, and outcomes |
@@ -116,14 +118,26 @@ Important behavior changes:
 - Engineers are excluded from main 25-unit attack pools.
 - Engineer teams require guards: rifle, rocket, and Tanya/commando support.
 - Attack groups require Tanya/commando escorts when configured.
+- Guarded engineers can capture visible oil assets and repair damaged allied oil fields when possible; captured oil is treated as a key asset for defense demand.
 - Artillery no longer leads assaults and no longer wastes shots on moving harvesters.
 - Cheap soldiers can scout outward in deterministic radial sweeps.
-- Aircraft patrol team bases aggressively while waiting for assignments, but
-  10 same-type attack aircraft can form a focused strike package that flies
-  flanking/rear waypoints around known anti-air and ignores distractions until
-  the final target order. These packages are allowed through the mission
+- Aircraft patrol team bases in spaced hold-fire loops while waiting for
+  assignments. They attack only selected high-value vehicles/buildings, ignore
+  walking infantry, and immediately prioritize detected nuclear/demolition
+  trucks. Ten same-type attack aircraft can form a focused strike package that
+  flies flanking/rear waypoints around known anti-air and ignores distractions
+  until the final target order. These packages are allowed through the mission
   capacity gate so air pressure is not blocked by unrelated strategic ground
   missions.
+- Damaged vehicles and aircraft may leave active missions at 50 percent health,
+  return to repair/refit, and trigger deterministic replacement selection so
+  attack groups keep comparable role coverage and firepower.
+- Chinook-style air transports stay loaded on standby near the central base
+  area, avoid empty combat flights, unload special-operation passengers at safer
+  insertion cells, then return for repair and reload.
+- Mobile ground attackers receive periodic moving-fire refresh orders during
+  assaults, raids, counterattacks, and coordinated team launches so they keep
+  advancing through combat instead of stopping in static stand-offs.
 - Ships move and scan instead of sitting in one water cell.
 - Naval transports remain safer and separate unless assigned to insertion work.
 
@@ -156,6 +170,8 @@ Team behavior:
 - Large maps use three shared assembly points.
 - Assembly points are placed about 25 percent from the team base center toward enemy bases.
 - Local attack pools launch when at least 25 team ground units are assembled.
+- Team-launched attack groups also receive moving-fire refresh orders, with
+  artillery kept under the same static-target discipline as local missions.
 - Emergency defense overrides assembly and pulls at least 25 nearby allied units when possible.
 - Units return to assembly, perimeter, or reserve roles after the attack is defeated.
 - Cash trucks can move money toward poorer allied teammates.
