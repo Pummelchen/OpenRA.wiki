@@ -407,6 +407,11 @@ trucks, chrono tanks, MAD tanks, and transports where faction prerequisites
 allow them. The normal production queues still enforce faction, tech, map, and
 unit-limit legality.
 
+Mobile gap generators and radar jammers are protected support actors. They are
+kept out of attack groups and reassigned every 30 seconds into deterministic
+team-wide coverage slots over allied base zones, so available shadow/jamming
+coverage spreads across the friendly base network instead of clustering.
+
 `MinelayerBotModule@tactical` is enabled for the Tactical AI profile. Minelayers
 are produced through normal vehicle production, move out through the existing
 minelayer bot module, and lay minefields outside the base while respecting

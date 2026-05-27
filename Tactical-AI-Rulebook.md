@@ -33,7 +33,7 @@ decision, the lower-numbered rule has priority.
 | 7 | Engineers keep guards and prioritize oil or strategic captures outside main attack groups. | Engineer support teams are built separately and follow attacks at a safer distance. |
 | 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol. | Smaller groups stay on spaced aggressive base-edge patrols. |
 | 9 | Protected support units stay in support/posture roles. | Mechanics, medics, mobile gap generators, radar jammers, supply trucks, and cash-delivery actors are marked protected. |
-| 10 | Mobile gap and radar-jam support spreads across friendly bases. | Support actors receive recurring coverage positions around allied base zones. |
+| 10 | Mobile gap and radar-jam support redistributes every 30 seconds across allied base coverage slots. | Support actors receive deterministic team-wide coverage positions around allied base zones, use configured spacing to avoid clustering, and hold when already covering the assigned slot. |
 | 11 | Money crates are collected by configured infantry collectors only. | Crate collection filters reject vehicles and protected support actors. |
 | 12 | Team assembly groups launch only at 50 units, consume the attack half of the force budget, cannot be pulled into defense, and receive up to 50 team refills while originals survive. | Team attacks use proportional launch quotas, launched-actor reservations, and team-bounded refill quotas while at least five original attackers remain alive. |
 | 13 | Unassigned non-attack units defend team bases with 70 percent on the enemy-facing border and 30 percent inside the base. | Team coordination and posture split defenders between perimeter cells and critical-building guard cells. |
