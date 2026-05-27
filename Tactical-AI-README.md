@@ -193,14 +193,22 @@ buildings, so it adjusts as bases expand, shrink, or lose structures; transport
 aircraft are excluded until assigned to insertion work. Naval combat units form
 mixed-type patrol groups, with up to five ships of each actor type per group,
 and receive recurring shore/sea scan or support orders instead of holding one
-idle water cell. Naval transports are excluded from those combat patrols and
-wait in safer water away from shore until a transport mission needs them.
+idle water cell. Naval transports are excluded from those combat patrols, capped
+to three per player, and either ferry tanks across useful water or wait in safer
+water away from shore.
 Ground combat units form a base perimeter with most units posted toward the
 highest known enemy danger axis and the remaining units guarding construction,
 production, economy, power, radar, tech, and defense buildings. Cheap scout
 soldiers are sent in deterministic radial sweeps to map edges to reveal terrain
 faster. Attack-capable aircraft remain aggressive while patrolling allied base
 loops, but switch to hold-fire discipline once assigned to a strike ingress.
+
+Team coordination no longer runs alternating timed all-in waves. Shared team
+assembly points launch only when the team has 50 eligible ground attack units at
+the point. Those launched units are reserved from defensive pulls, attack the
+weakest known enemy base without retreating, and receive a team-bounded refill
+stream of up to 50 additional units while at least five original attackers
+remain alive. Mechanics are capped at five in the launched attack group.
 
 Most offensive enemy-base operations are gated by force mass: at least 50
 available ground combat units, including 20 configured tank-role units and 30
@@ -238,11 +246,12 @@ replacement units with comparable role and firepower so attack groups do not
 quietly shrink below their intended strength.
 
 Chinook-style air transports are treated as logistics assets, not empty attack
-units. The posture manager keeps up to five loaded air transports on standby
-near the central base area, refills them with rifle/rocket/Tanya-style
+units. The posture manager keeps up to three loaded air transports on standby
+near the central base area, refills them with Tanya, engineer, and rocket
 passengers, and keeps damaged transports in the repair/refit flow. Special
-operations transports unload behind enemy lines, then return to base for repair
-and reload instead of loitering in the combat zone.
+operations transports wait until full, use low-exposure routes around known
+anti-air and radar/intel contacts, unload behind enemy lines, then return to
+base for repair and reload instead of loitering in the combat zone.
 
 Engineer operations now include oil-field work. Guarded engineer teams can
 capture visible oil assets and repair damaged allied oil fields when possible.

@@ -29,17 +29,19 @@ decision, the lower-numbered rule has priority.
 | 3 | Detected nuclear or demolition trucks are priority aircraft targets. | Attack-capable aircraft override patrol and strike duties to intercept them. |
 | 4 | Harvesters avoid combat areas and spread over safe team-side ore fields. | Harvester routing scores threat, crowding, base distance, and travel distance. |
 | 5 | Committed attack groups do not retreat once launched. | Executing assaults keep refreshed attack orders and receive refills while original attackers survive. |
-| 6 | Attack groups exclude engineers, harvesters, mechanics, supply trucks, mobile gap generators, radar jammers, and repair/support units. | Mission and team assembly selection use rulebook filters instead of local one-off filters. |
+| 6 | Attack groups exclude engineers, harvesters, supply trucks, mobile gap generators, radar jammers, and protected support units, with at most five configured mechanics. | Mission and team assembly selection use rulebook filters and mechanic caps instead of local one-off filters. |
 | 7 | Engineers keep guards and prioritize oil or strategic captures outside main attack groups. | Engineer support teams are built separately and follow attacks at a safer distance. |
 | 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol. | Smaller groups stay on spaced aggressive base-edge patrols. |
 | 9 | Protected support units stay in support/posture roles. | Mechanics, medics, mobile gap generators, radar jammers, supply trucks, and cash-delivery actors are marked protected. |
 | 10 | Mobile gap and radar-jam support spreads across friendly bases. | Support actors receive recurring coverage positions around allied base zones. |
 | 11 | Money crates are collected by configured infantry collectors only. | Crate collection filters reject vehicles and protected support actors. |
-| 12 | Team assembly groups launch at threshold and receive refills while originals survive. | Team attacks launch at 25 units and receive refills while at least five original attackers remain alive. |
-| 13 | Static defenses are biased toward the enemy-facing base edge. | The tactical Red Alert profile uses a 70 percent strong-side defense target. |
-| 14 | Naval and attack-air patrols are refreshed continuously. | Combat-capable ships and aircraft receive recurring scan/patrol orders instead of idling. |
+| 12 | Team assembly groups launch only at 50 units, consume the attack half of the force budget, cannot be pulled into defense, and receive up to 50 team refills while originals survive. | Team attacks use proportional launch quotas, launched-actor reservations, and team-bounded refill quotas while at least five original attackers remain alive. |
+| 13 | Unassigned non-attack units defend team bases with 70 percent on the enemy-facing border and 30 percent inside the base. | Team coordination and posture split defenders between perimeter cells and critical-building guard cells. |
+| 14 | Naval and attack-air patrols are refreshed continuously. | Combat-capable ships and aircraft receive recurring scan/patrol orders instead of idling. Naval transports ferry tanks across useful water and otherwise hold in safer water. |
 | 15 | Artillery prefers static targets or stable combat areas. | Order helpers avoid wasting siege fire on fast moving targets such as harvesters. |
-| 16 | Timed team all-in waves alternate teams and keep feeding new combat production to the active rear-base target. | Team coordination opens a deterministic team window every 10 minutes, commits eligible combat units, and recruits new attack units for the next 5 minutes. |
+| 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | Tactical posture lands and loads three standby air transports per player; mission logic launches full transports through low-exposure ingress routes and returns them to reload. |
+| 17 | Five attack aircraft per player are reserved for radar-assisted nuclear/demolition truck interception. | Tactical posture withholds configured interceptors from normal strike packages and assigns them to priority truck contacts. |
+| 18 | Naval production is capped by useful water size and transport ships are capped separately. | Unit production computes a deterministic water-size combat ship cap and limits naval transports to three per player in the tactical profile. |
 
 ## Protected Unit Rules
 
@@ -76,20 +78,23 @@ land rather than hover empty.
 Special-operations air insertions use flanking waypoints scored against known
 anti-air coverage before unloading behind enemy lines.
 
-## Timed Team All-In Rules
+## Team Assembly Rules
 
-The team coordinator starts a deterministic all-in clock after the first 10
-minutes. One team owns each 10-minute window; the next window rotates to the
-next team. During its five-minute reinforcement period, each tactical computer
-player on that team commits eligible infantry, vehicles, aircraft, and naval
-combat units toward a terrain point behind the farthest enemy base. Newly
-produced combat units join the same target while the reinforcement period is
-open.
+The team coordinator no longer starts deterministic alternating all-in waves.
+Instead, shared assembly points launch only when the team has 50 eligible ground
+attack units at the point. Each player contributes a proportional local share so
+the team launch remains bounded around the 50-unit rule instead of each player
+launching an independent 50-unit army.
 
-Protected support units, engineers, spies, harvesters, repair units, and air or
-naval transports do not join this all-in pool. Once committed, all-in attackers
-keep receiving aggressive orders and are only removed from the wave when they
-die.
+Launched attack-group actors are reserved from emergency defense pulls. They
+keep receiving attack-move orders toward the weakest defended enemy base and do
+not retreat. While at least five original members remain alive, team players may
+send up to 50 total backup/refill units behind the attack, again using local
+team quotas to keep the refill budget bounded.
+
+Protected support units, engineers, spies, harvesters, supply trucks, mobile
+gap generators, radar jammers, and air/naval transports do not join the main
+attack pool. Configured mechanics may join only up to the five-unit cap.
 
 ## Economy Rules
 
@@ -108,6 +113,6 @@ not assigned crate collection jobs.
 Future Tactical AI changes should update this rulebook first, then route the
 affected code through `TacticalRulebook` instead of duplicating local actor
 filters. Current integration points include force selection, role
-classification, mission selection, team assembly and refills, tactical posture,
-aircraft targeting, air transport standby loading, timed team all-in waves,
-neural advisor constraints, repair priority, and harvester routing.
+classification, mission selection, team assembly and bounded refills, tactical
+posture, aircraft targeting, air and naval transport loading, neural advisor
+constraints, repair priority, and harvester routing.
