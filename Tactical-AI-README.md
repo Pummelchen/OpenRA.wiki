@@ -257,13 +257,12 @@ across nearby safe resource cells instead of repeatedly stacking them around one
 ore patch. Harvesters remain excluded from combat missions and return to docks
 when attacked.
 
-Aircraft patrols are deliberately spaced instead of grouped into one bulk loop.
-Unassigned attack aircraft and helicopters fly hold-fire patrol points around
-the live allied base footprint, then explicitly attack only high-value vehicles
-or buildings. Walking infantry are ignored by aircraft target selection. A
-detected nuclear/demolition truck overrides all aircraft patrol and mission
-roles so attack-capable aircraft immediately intercept it from fair visible or
-radar/intel contact.
+Attack aircraft are owned by a dedicated Air Operations controller. Aircraft
+waiting for the ten-plane same-type threshold fly aggressive, spaced
+figure-eight scans over every live allied base zone instead of hovering or
+clumping. A detected nuclear/demolition truck can still divert the configured
+interceptor count from patrol, but ordinary mission-board air strikes and
+base-wide alerts do not steal aircraft from the controller.
 
 Damaged vehicles and aircraft can leave active missions once they fall to the
 configured health threshold, currently 50 percent. They are ordered to repair,
@@ -302,13 +301,15 @@ angles, while artillery remains governed by static-target and stable-area fire
 discipline. This reduces long static stand-offs where both sides stop and trade
 shots in place.
 
-Direct `AirStrike` missions are separate from scouting flights. They require at
-least 10 ready attack aircraft of the same actor type before the Tactical AI
-approves the strike group. The target is the weakest defended known enemy base,
-not just the nearest visible contact. The wing flies deterministic flanking and
-rear ingress waypoints around known anti-air contacts using the configured
-security margin, stays on hold-fire during ingress so it ignores distractions,
-and only attacks once it reaches the final approach.
+Direct air strikes are separate from scouting flights. They require at least 10
+ready attack aircraft of the same actor type before the Tactical AI approves the
+package. After satellite-grade radar coverage exists, Air Operations asks the
+radar report for the least protected enemy base, scores the target against local
+anti-air and route exposure, then flies flank/rear/edge waypoints around known
+air defenses using the configured security margin. The wing stays on hold-fire
+during ingress and egress, attacks only after reaching the final approach,
+returns over the same path in reverse, repairs/reloads at home, and then goes
+back to patrol until the next 10-aircraft cycle is ready.
 
 Static base construction now uses the same tactical posture idea. Key buildings
 receive local air and land defenses inside the base, then perimeter defenses are

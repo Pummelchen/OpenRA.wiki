@@ -2,8 +2,11 @@
 
 Air behavior:
 
-- `AirStrike` targets the weakest defended known enemy base when anti-air
-  threat and ingress-route exposure are acceptable.
+- `AirOperationsManager` owns attack-capable aircraft when
+  `EnableDedicatedAirOperations` is enabled. This prevents base-wide alerts,
+  ordinary mission-board air strikes, and generic posture refreshes from
+  stealing aircraft while a patrol, strike, return, repair, or reload cycle is
+  active.
 - Direct air strikes require at least `MinimumAirStrikeAircraftPerType` ready
   attack aircraft of the same actor type; the Red Alert profile sets this to
   10 and assigns at most 10 aircraft to the package.
@@ -11,22 +14,30 @@ Air behavior:
   ready same-type aircraft group is below the strike threshold plus interceptor
   reserve. Satellite radar opportunities with low anti-air or valuable static
   targets add priority through `RadarAnalyzerAirProductionPriorityBonus`.
-- Unassigned attack-capable aircraft do not join single-aircraft strike runs.
-  They are grouped by actor type and patrol allied base outer perimeters using
-  refreshed loop waypoints every `AirPatrolOrderInterval` ticks. The patrol
-  zone is recalculated from current team buildings, so aircraft follow the base
-  footprint as it expands, shrinks, or loses structures. Patrol aircraft use an
-  aggressive stance while guarding the base loop.
-- Once a 10-aircraft same-type attack package is approved, the wing switches to
-  hold-fire discipline during ingress, flies two deterministic flanking/rear
-  waypoints around known anti-air contacts using `AirStrikeAntiAirSecurityMargin`,
-  and only then receives its final target order. This avoids the direct
-  own-base-to-enemy-base line and reduces distraction by unrelated targets.
+- Aircraft waiting for the ten-plane threshold fly aggressive `AttackMove`
+  figure-eight scans over all live allied base zones. Patrol targets are spaced
+  by aircraft index and recalculated from current team buildings, so active
+  aircraft cover more base territory instead of clumping on one waypoint.
+- After satellite-grade radar coverage is available, a same-type 10-aircraft
+  package asks the radar report for the least protected enemy base opportunity.
+  The dedicated controller scores known enemy bases by static objective value,
+  local defense, anti-air density, radar opportunity score, and route exposure.
+- Approved strike packages switch to hold-fire during ingress, fly multi-point
+  flank/rear/edge routes that avoid known anti-air contacts by
+  `AirStrikeAntiAirSecurityMargin`, and only attack after reaching the selected
+  enemy base objective.
+- Surviving aircraft leave over the previous route in reverse, return home for
+  repair/reload with `Enter`, `Repair`, `RepairNear`, `ReturnToBase`, or a
+  fallback move order, then rejoin patrol once recovered to
+  `AirOperationsRepairReturnHealthPercent`.
 - Transport aircraft are excluded from this waiting patrol. The dedicated
   Special Missions controller owns the three Chinook-style insertion aircraft,
   keeps them landed for boarding, and uses radar-scored rear/flank routes before
   unloading.
-- Aircraft are recalled after `AirStrikeCommitTicks`.
+- The attack phase tries to keep hitting static/economy/defense targets near
+  the selected base objective. If no such presence remains after
+  `AirStrikeCommitTicks`, or the maximum commit window expires, survivors return
+  instead of loitering over the enemy base.
 
 Support powers:
 

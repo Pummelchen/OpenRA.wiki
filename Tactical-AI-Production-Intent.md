@@ -8,6 +8,7 @@
 - `need_naval_units`
 - `need_transports`
 - `need_aircraft`
+- `need_air_strike_package`
 - `need_engineers`
 - `need_engineer_soldier_guards`
 - `need_engineer_rocket_guards`
@@ -78,6 +79,13 @@ Dedicated attack-group demand uses `need_core_combat_units` until
 configured group count. With the Red Alert defaults this means three 50-unit
 groups first, then continued pressure toward one 50-unit supply stream behind
 each launched group.
+
+Dedicated Air Operations demand uses `need_air_strike_package` until the
+largest same-type attack-aircraft group reaches the ten-aircraft strike
+threshold plus the configured nuclear/demolition-truck interceptor reserve.
+Aircraft already reserved by `AirOperationsManager` still count toward package
+readiness, because they are patrolling or cycling through repair/reload rather
+than being unavailable to the dedicated air controller.
 
 Special Mission demand maintains the full Chinook package before launch:
 `need_special_mission_air_transports`, `need_special_mission_tanyas`,

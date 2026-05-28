@@ -40,7 +40,10 @@ into command layers so code can apply the highest winning layer first:
    attack lanes, supply streams, and no group retreat.
 5. Special operations layer.
 6. No-stupid-behavior layer.
-7. Air/naval layer.
+7. Air/naval layer: dedicated attack-aircraft controller, aggressive
+   figure-eight base patrols, 10-aircraft same-type strike packages,
+   radar-selected low-AA routes, nuclear-truck interceptors, naval water-budget
+   caps, and transport safety.
 8. Explainability layer.
 
 ## Revision 2

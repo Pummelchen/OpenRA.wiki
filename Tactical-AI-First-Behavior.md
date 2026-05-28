@@ -15,15 +15,16 @@ Milestone 1 behavior is active for the Red Alert `tactical` bot profile:
 - keeps artillery on fire-discipline: it force-fires static objectives,
   currently stationary visible units, or stable combat areas, but holds/moves
   instead of wasting shots on moving economy targets such as harvesters
-- holds unassigned attack-capable aircraft in grouped allied-base perimeter
-  loops that are refreshed every 250 ticks from the current team building
-  footprint, and holds unassigned naval combat units in recurring mixed-type
-  shore/sea patrol groups instead of leaving them idle
+- holds attack-capable aircraft in dedicated aggressive figure-eight scans over
+  all allied bases until a same-type 10-aircraft strike package is ready, and
+  holds unassigned naval combat units in recurring mixed-type shore/sea patrol
+  groups instead of leaving them idle
 - keeps idle naval transports away from shore until a transport mission needs
   them
 - approves deliberate air strikes only when at least 10 ready attack aircraft
-  of the same type can fly together, then uses hold-fire flanking/rear ingress
-  waypoints around known anti-air before the final target order
+  of the same type can fly together after satellite radar is active, then uses
+  hold-fire flank/rear/edge routes around known anti-air before the final target
+  order and reverse-route repair/reload return
 - posts unassigned ground combat units into a base perimeter: most units face
   the highest known enemy danger axis and the rest guard critical buildings
 - asks base construction for local key-building anti-air/land defenses and
