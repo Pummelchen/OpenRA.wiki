@@ -56,15 +56,15 @@ decision, the lower-numbered rule has priority.
 | 5 | Committed attack groups keep fighting, while individually damaged vehicles or aircraft may repair and trigger replacement flow. | `MissionBoard` and `AttackGroupsManager` refresh attack orders instead of group retreating; damaged vehicles/aircraft below the configured threshold can leave for repair, mission-board attacks send eligible replacements toward a 200 percent replacement-power target, and dedicated attack groups return repaired members to their frozen target. |
 | 6 | Attack groups exclude engineers, harvesters, supply trucks, mobile gap generators, radar jammers, and protected support units, with at most five configured mechanics. | `ForceRegistry`, `MissionBoard`, `AttackGroupsManager`, and `TeamCoordinationManager` use rulebook filters and mechanic caps instead of local one-off filters. |
 | 7 | Engineers keep guards and prioritize oil or strategic captures outside main attack groups. | Engineer support teams are built separately and follow attacks at a safer distance. |
-| 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol, and production pushes harder until same-type strike packages exist. | `AirOperationsManager` keeps smaller groups on spaced aggressive figure-eight scans over allied bases, production intent requests `need_air_strike_package` while package count is short, and same-type 10-aircraft packages launch only after satellite radar selects a low-exposure weakest-base target. |
+| 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol, and production pushes harder until same-type strike packages exist. | `AirOperationsManager` keeps smaller groups on spaced aggressive figure-eight scans over allied bases, production intent requests `need_air_strike_package` while package count is short, same-type 10-aircraft packages launch only after satellite radar selects a low-exposure weakest-base target, and live radar guidance can detour packages around fresh anti-air/fighter threats. |
 | 9 | Protected support units stay in support/posture roles. | Mechanics, medics, mobile gap generators, radar jammers, supply trucks, and cash-delivery actors are marked protected. |
 | 10 | Mobile gap and radar-jam support redistributes every 30 seconds across allied base coverage slots. | Support actors receive deterministic team-wide coverage positions around allied base zones, use configured spacing to avoid clustering, and hold when already covering the assigned slot. |
 | 11 | Money crates are collected by configured infantry collectors only. | Crate collection filters reject vehicles and protected support actors. |
-| 12 | Dedicated attack groups launch deliberate assaults only after 50 assigned units are physically assembled. Assigned units cannot leave the group except for individual repair, and supply troops stream forward after launch. | `AttackGroupsManager` owns up to three groups per Tactical AI player, permanently reserves assigned actors, forces them to assembly points, selects the radar-scored weakest enemy base, launches separate lanes, caps mechanics at five, and sends up to 50 supply-stream replacements while originals survive. |
+| 12 | Dedicated attack groups launch deliberate assaults only after 50 assigned units are physically assembled. Assigned units cannot leave the group except for individual repair, and supply troops stream forward after launch. | `AttackGroupsManager` owns up to three groups per Tactical AI player, permanently reserves assigned actors, forces them to assembly points, selects the radar-scored weakest enemy base, launches separate lanes, caps mechanics at five, sends up to 50 supply-stream replacements while originals survive, and uses live radar guidance to spread into a local setup against incoming mobile defenders. |
 | 13 | Unassigned non-attack units defend team bases with 70 percent on the enemy-facing border and 30 percent inside the base. | Team coordination and posture split defenders between perimeter cells and critical-building guard cells. |
 | 14 | Naval and attack-air patrols are refreshed continuously. | `AirOperationsManager` refreshes attack-aircraft patrol, strike, return, and repair/reload orders; tactical posture refreshes naval scan orders and keeps naval transports in safer water until useful transport work exists. |
 | 15 | Combat groups avoid static standoffs: they focus fire visible priority targets without overkill, keep tanks forward, trail AA/support safely, pull damaged vehicles, and keep artillery spaced behind stable targets. | `MissionBoard`, `AttackGroupsManager`, and `TeamCoordinationManager` split artillery from screens, issue moving-fire refreshes, assign bounded focus-fire attackers, move tanks to the objective, trail AA/support behind the tank screen, and route damaged units to repair/refit. |
-| 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | `SpecialMissionsManager` reserves three air transports per player, loads each with two Tanya/commando units, two engineers, and four rocket soldiers, waits for satellite-grade radar before launch, scores rear/flank ingress around known anti-air, unloads behind enemy bases, orders `C4`/capture/rocket escort work, and returns surviving Chinooks to repair and reload. |
+| 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | `SpecialMissionsManager` reserves three air transports per player, loads each with two Tanya/commando units, two engineers, and four rocket soldiers, waits for satellite-grade radar before launch, scores rear/flank ingress around known anti-air, requests live radar detours during ingress/return, unloads behind enemy bases, lets the ground team request live setup guidance, orders `C4`/capture/rocket escort work, and returns surviving Chinooks to repair and reload. |
 | 17 | Five attack aircraft per player are reserved for radar-assisted nuclear/demolition truck interception. | `AirOperationsManager` can divert the configured count from base patrol to priority truck contacts, while full same-type strike packages still remain under dedicated air-operation reservation. |
 | 18 | Naval production is capped by useful water size and transport ships are capped separately. | Unit production computes a deterministic water-size combat ship cap and limits naval transports to three per player in the tactical profile. |
 
@@ -99,7 +99,9 @@ targets add priority through `RadarAnalyzerAirProductionPriorityBonus`.
 Aircraft on patrol may override everything for detected nuclear or demolition
 trucks. Strike packages fly to the assigned base on hold-fire, avoid attacking
 unrelated targets during ingress or egress, return over the same path in
-reverse, then repair/reload before rejoining patrol.
+reverse, then repair/reload before rejoining patrol. During active strike
+phases they request live radar guidance, so fresh anti-air or fighter contacts
+can insert a short avoidance waypoint before the package resumes its objective.
 
 Chinook-style air transports are capped to three tactical standby transports
 per Red Alert tactical player. `SpecialMissionsManager` reserves them away from
@@ -168,6 +170,13 @@ ground attack-mass gate for smaller pressure missions only when the timing score
 and path risk are inside configured limits.
 Dedicated attack groups use the same weakness reports for target selection, but
 they still wait for their 50-unit physical assembly threshold before launch.
+Active dangerous missions can also ask it for live local guidance. The request
+includes current actors and an objective cell; the analyzer scans recent
+radar/intel contacts around those actors and the route corridor, then returns an
+avoidance or ground-setup cell when the threat crosses configured thresholds.
+Once launched, attack groups use that guidance to spread tanks, screens,
+anti-air, mechanics, and artillery into a better local setup against incoming
+mobile defenders.
 
 ## How New Code Must Use The Rulebook
 

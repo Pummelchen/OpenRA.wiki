@@ -80,6 +80,14 @@ attack groups use the same radar weakness reports for weakest-base target
 selection, but they do not detach early: each main group launches only after its
 50 assigned units are physically staged.
 
+The same controller also answers live mission guidance requests while dangerous
+phases are active. Chinook insertions, air-strike packages, and launched attack
+groups provide their current actors and objective cell; `RadarMapAnalyzer`
+scans recent radar/intel contacts around the actors plus the route corridor,
+then returns a short-lived avoidance or setup cell. Air missions use this for
+anti-air/fighter avoidance, while ground teams use it to spread and hold a
+better tactical setup against incoming mobile defenders.
+
 ## Replay Safety
 
 The Tactical AI issues only normal OpenRA orders. It does not directly mutate world state. It avoids wall-clock time, live model calls, and hidden enemy information unless an explicit debug flag is enabled.
@@ -277,7 +285,10 @@ Each Tactical AI player owns up to three persistent 50-unit ground groups.
 Assignment is permanent, units are forced to the group assembly point until the
 50-unit threshold is physically present, the radar analyzer selects the weakest
 enemy base target, and post-launch supply batches follow the attack instead of
-pulling the group home.
+pulling the group home. During the dangerous approach, launched groups request
+live radar guidance; if mobile defenders are closing near the group or route,
+tanks/screens/AA/mechanics and artillery spread into a local setup instead of
+walking into the enemy line in one clump.
 
 Chinook-style air transports are treated as logistics assets, not empty attack
 units. The dedicated Special Missions controller keeps up to three air
@@ -287,7 +298,10 @@ repair/refit flow. Special Mission transports wait until full, use
 low-exposure routes around known anti-air and radar/intel contacts, unload
 behind enemy lines, give Tanya `C4`, engineer `CaptureActor`/repair, and rocket
 escort orders, then return to base for repair and reload instead of loitering in
-the combat zone.
+the combat zone. During ingress, return, and post-unload objective work, the
+mission requests live radar guidance so the Chinook can detour around new
+air-defense contacts and the Tanya/engineer/rocket team can form a guarded setup
+before continuing capture or demolition.
 
 Engineer operations now include oil-field work. Guarded engineer teams can
 capture visible oil assets and repair damaged allied oil fields when possible.
@@ -307,9 +321,10 @@ package. After satellite-grade radar coverage exists, Air Operations asks the
 radar report for the least protected enemy base, scores the target against local
 anti-air and route exposure, then flies flank/rear/edge waypoints around known
 air defenses using the configured security margin. The wing stays on hold-fire
-during ingress and egress, attacks only after reaching the final approach,
-returns over the same path in reverse, repairs/reloads at home, and then goes
-back to patrol until the next 10-aircraft cycle is ready.
+during ingress and egress, requests live radar guidance for fresh anti-air or
+fighter contacts, attacks only after reaching the final approach, returns over
+the same path in reverse, repairs/reloads at home, and then goes back to patrol
+until the next 10-aircraft cycle is ready.
 
 Static base construction now uses the same tactical posture idea. Key buildings
 receive local air and land defenses inside the base, then perimeter defenses are

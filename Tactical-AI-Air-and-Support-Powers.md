@@ -26,6 +26,11 @@ Air behavior:
   flank/rear/edge routes that avoid known anti-air contacts by
   `AirStrikeAntiAirSecurityMargin`, and only attack after reaching the selected
   enemy base objective.
+- During ingress, attack, and egress, strike packages request live radar
+  guidance every `LiveRadarGuidanceUpdateInterval` ticks while danger is active.
+  Fresh anti-air or fighter contacts inside `LiveRadarGuidanceAirScanRadius` or
+  the live route corridor can replace the next order with a short avoidance
+  waypoint.
 - Surviving aircraft leave over the previous route in reverse, return home for
   repair/reload with `Enter`, `Repair`, `RepairNear`, `ReturnToBase`, or a
   fallback move order, then rejoin patrol once recovered to
@@ -33,7 +38,8 @@ Air behavior:
 - Transport aircraft are excluded from this waiting patrol. The dedicated
   Special Missions controller owns the three Chinook-style insertion aircraft,
   keeps them landed for boarding, and uses radar-scored rear/flank routes before
-  unloading.
+  unloading. Those transports also request live radar guidance while ingressing
+  or returning so new anti-air contacts can force a detour.
 - The attack phase tries to keep hitting static/economy/defense targets near
   the selected base objective. If no such presence remains after
   `AirStrikeCommitTicks`, or the maximum commit window expires, survivors return

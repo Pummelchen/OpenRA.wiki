@@ -24,7 +24,12 @@ Milestone 1 behavior is active for the Red Alert `tactical` bot profile:
 - approves deliberate air strikes only when at least 10 ready attack aircraft
   of the same type can fly together after satellite radar is active, then uses
   hold-fire flank/rear/edge routes around known anti-air before the final target
-  order and reverse-route repair/reload return
+  order, live radar avoidance against new air-defense contacts, and
+  reverse-route repair/reload return
+- requests live radar guidance for active Chinook insertions, special-mission
+  ground teams, air-strike packages, and launched attack groups so aircraft can
+  detour and ground teams can spread into better setups against incoming mobile
+  defenders
 - posts unassigned ground combat units into a base perimeter: most units face
   the highest known enemy danger axis and the rest guard critical buildings
 - asks base construction for local key-building anti-air/land defenses and
