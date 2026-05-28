@@ -50,7 +50,7 @@ Milestone 1 behavior is active for the Red Alert `tactical` bot profile:
   heavily guarded
 - issues normal game orders for specialist duties: Tanya uses `C4`, engineers
   use `CaptureActor`, and spies/thieves use `Infiltrate`
-- keeps engineers out of 50-unit team attack pools; separate protected engineer
+- keeps engineers out of 50-unit dedicated attack groups; separate protected engineer
   support teams with rifle, rocket, and Tanya/commando guards trail launched
   attacks at a safe distance before attempting capture or demolition
 - accumulates a side surprise force of configured tank-role units and rocket

@@ -73,6 +73,12 @@ raises an early `need_heavy_vehicles` signal when tank or artillery floors are
 not met, and maps reserve/support/core-combat needs to vehicle-first candidate
 lists before falling back to ordinary buildable combat actors.
 
+Dedicated attack-group demand uses `need_core_combat_units` until
+`AttackGroupsManager` has reserved enough eligible ground combat units for the
+configured group count. With the Red Alert defaults this means three 50-unit
+groups first, then continued pressure toward one 50-unit supply stream behind
+each launched group.
+
 Special Mission demand maintains the full Chinook package before launch:
 `need_special_mission_air_transports`, `need_special_mission_tanyas`,
 `need_special_mission_engineers`, and
@@ -94,14 +100,14 @@ and special-operations activity creates replacement production pressure instead
 of stripping other missions.
 
 Engineer support-team demand builds the protected capture groups used by
-team-coordinated attacks. The Red Alert profile targets up to six teams, each
-with one engineer, one rifle guard, one rocket guard, and two to three
+dedicated attack-group pushes. The Red Alert profile targets up to six teams,
+each with one engineer, one rifle guard, one rocket guard, and two to three
 Tanya/commando guards before the team may trail a launched attack. These
 requests are production hints only; the normal builders still enforce faction
 legality, prerequisites, costs, queues, and unit limits.
 
 Attack-team commando demand keeps a separate pool of Tanya-style commandos
-available for deliberate ground assaults and team assembly attacks. The Red
+available for deliberate ground assaults and dedicated attack groups. The Red
 Alert skirmish rules allow enough Tanya units for these escort duties, while
 normal production queues still enforce faction legality, tech, cash,
 prerequisites, costs, queues, and unit limits.

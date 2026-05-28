@@ -7,7 +7,7 @@ model control.
 
 ## Plan Draft
 
-1. Normalize attack-team doctrine around three coordinated team attack groups.
+1. Normalize attack-team doctrine around three dedicated 50-unit attack groups.
 2. Put base survival, repairs, power, and key-building protection above optional
    actions.
 3. Keep a team defense reserve that protects all allied bases and adds weight to
@@ -36,7 +36,8 @@ into command layers so code can apply the highest winning layer first:
 1. Base survival layer.
 2. Team defense layer.
 3. Team economy layer.
-4. Main attack layer.
+4. Main attack layer: dedicated assembly points, 50-unit launch threshold,
+   attack lanes, supply streams, and no group retreat.
 5. Special operations layer.
 6. No-stupid-behavior layer.
 7. Air/naval layer.
@@ -50,8 +51,8 @@ below the configured repair threshold. The group keeps attacking, and
 replacements move to the combat zone immediately. The replacement target is
 200 percent of the departing unit combat power when enough eligible units exist.
 
-The revision also fixes stale wording: team attack groups are 50 units, not 25.
-Engineer support teams remain separate from the 50-unit attack group.
+The revision also fixes stale wording: dedicated attack groups are 50 units, not
+25. Engineer support teams remain separate from the 50-unit attack group.
 
 ## Final 10-Phase Implementation Plan
 
@@ -62,8 +63,8 @@ Engineer support teams remain separate from the 50-unit attack group.
    aircraft leave active attacks without causing a group retreat.
 4. **Double-Firepower Replacement**: send eligible replacements toward a
    200 percent replacement-power target.
-5. **Team Assembly Repair Replacement**: apply the same replacement rule to
-   launched team attack groups.
+5. **Attack Group Repair Replacement**: apply repair-return and supply-stream
+   rules to launched dedicated attack groups.
 6. **Base Survival And Team Defense Documentation**: make survival, repairs,
    power, emergency response, and weakest-base protection explicit.
 7. **Economy And Special Operations Documentation**: make safe ore spreading,
@@ -82,10 +83,10 @@ All ten phases are now worked down against the fork implementation.
 | Phase | Status | Evidence |
 | --- | --- | --- |
 | 1. Rulebook Command Layers | Done | `TacticalRulebook.SummaryFields()` emits eight `intent_layer_*` fields for every Tactical AI player. |
-| 2. Attack Team Standardization | Done | Red Alert uses `TeamAssemblyUnitThreshold: 50`, and stale 25-unit attack-team wording has been removed from local docs and wiki docs. |
+| 2. Attack Team Standardization | Done | Red Alert uses `TeamAssemblyUnitThreshold: 50`, and `AttackGroupsManager` owns up to three persistent 50-unit groups per Tactical AI player with permanent reservations, radar-selected weakest-base targets, mechanic caps, repair-return handling, and supply streams. |
 | 3. Individual Repair With Group Commitment | Done | `MissionBoard` no longer skips damaged-unit repair handling for committed attacks, so the group keeps attacking while damaged vehicles or aircraft leave individually. |
 | 4. Double-Firepower Replacement | Done | `DamagedUnitReplacementPowerPercent` defaults to 200 and `MissionBoard` selects replacements toward that target power. |
-| 5. Team Assembly Repair Replacement | Done | `TeamCoordinationManager` removes damaged launched vehicles from the committed roster, queues repair/refit, and sends same-lane replacements toward the same 200 percent target under the existing refill cap. |
+| 5. Team Assembly Repair Replacement | Done | `AttackGroupsManager` lets individually damaged launched vehicles or aircraft repair while the group keeps attacking, returns recovered members to the frozen target, and sends same-lane supply batches under the existing refill cap. |
 | 6. Base Survival And Team Defense Documentation | Done | The rulebook defines base survival and team defense intent layers before the priority table. |
 | 7. Economy And Special Operations Documentation | Done | The rulebook defines team economy and special operations intent layers, including oil/cash/transport cycles. |
 | 8. No-Stupid-Behavior Documentation | Done | The rulebook defines the no-stupid-behavior layer for idle, clustered, empty, wrong-target, support-misuse, and harvester-combat corrections. |
@@ -97,11 +98,10 @@ All ten phases are now worked down against the fork implementation.
 - `git diff --check`: passed.
 - Stale rule search for obsolete 25-unit/all-in wording: passed; remaining
   matches are removal notes or this execution table.
-- `PATH=/usr/local/share/dotnet:$PATH make check DOTNET=/usr/local/share/dotnet/dotnet`:
+- `PATH=/usr/local/share/dotnet:$PATH dotnet build OpenRA.Mods.Common/OpenRA.Mods.Common.csproj -c Debug --no-restore`:
+  passed with zero build warnings and zero build errors.
+- `PATH=/usr/local/share/dotnet:$PATH make check`:
   passed with zero build warnings and zero build errors.
 - `PATH=/usr/local/share/dotnet:$PATH ./utility.sh ra --check-yaml`: passed.
-- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh cnc --check-yaml`: passed.
-- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh d2k --check-yaml`: passed.
-- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh ts --check-yaml`: passed.
-- `PATH=/usr/local/share/dotnet:$PATH make tests DOTNET=/usr/local/share/dotnet/dotnet`:
-  passed, 489 tests passed and 2 skipped.
+- `PATH=/usr/local/share/dotnet:$PATH make tests`: passed, 490 tests passed
+  and 2 skipped.

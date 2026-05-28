@@ -74,11 +74,11 @@ vision/model call, and reports only bounded tactical opportunities: expansions,
 teching, low power, low anti-air, armies out of position, and high-value strike
 targets.
 
-The mission board can use those reports to bypass the deliberate 50/20/30
-attack-mass gate for smaller pressure missions when the timing score and path
-risk are inside configured limits. Team coordination keeps the three main
-assembly lanes, but each lane can detach a 16-18 unit pressure group before the
-full 50-unit launch.
+The mission board can use those reports to select smaller pressure missions
+when the timing score and path risk are inside configured limits. Dedicated
+attack groups use the same radar weakness reports for weakest-base target
+selection, but they do not detach early: each main group launches only after its
+50 assigned units are physically staged.
 
 ## Replay Safety
 
@@ -128,9 +128,10 @@ assignment live in `ForceRegistry`; whole-plan mission state lives in
 Unit and building priorities that must not be lost across future updates are
 centralized in [Tactical AI Rulebook](Tactical-AI-Rulebook). The rulebook is
 loaded per bot through `TacticalAIState`, then consumed by force selection,
-mission selection, team assembly, radar analysis, posture patrols, aircraft
-targeting, harvester routing, building repair priority, air and naval transport
-loading, team refill quotas, and the three deterministic neural advisors.
+mission selection, dedicated attack groups, radar analysis, posture patrols,
+aircraft targeting, harvester routing, building repair priority, air and naval
+transport loading, supply-stream quotas, and the three deterministic neural
+advisors.
 
 ## Resource Budgeting
 
@@ -227,21 +228,20 @@ soldiers are sent in deterministic radial sweeps to map edges to reveal terrain
 faster. Attack-capable aircraft remain aggressive while patrolling allied base
 loops, but switch to hold-fire discipline once assigned to a strike ingress.
 
-Team coordination no longer runs alternating timed all-in waves. Shared team
-assembly points launch deliberate attacks when the team has 50 eligible ground
-attack units at the point, but each of the three lanes may detach a 16-18 unit
-pressure group when the radar analyzer reports a high-score timing window.
-Launched units are reserved from defensive pulls, attack the selected enemy
-target without retreating, and receive a team-bounded refill stream of up to 50
-additional units while at least five original attackers remain alive. Mechanics
-are capped at five in the launched attack group.
+Dedicated attack groups no longer run alternating timed all-in waves.
+`AttackGroupsManager` keeps up to three persistent groups per Tactical AI player
+and launches only when one group has 50 eligible ground attack units at its
+assembly point. Those launched units are reserved from defensive pulls, attack
+the weakest radar-scored enemy base without retreating, and receive a bounded
+supply stream of up to 50 additional units while at least five original
+attackers remain alive. Mechanics are capped at five in each launched group.
 
 Most offensive enemy-base operations are gated by force mass: at least 50
 available ground combat units, including 20 configured tank-role units and 30
 supporting units, must be ready before raids, assaults, support actions,
 amphibious attacks, or counterattacks start. Reconnaissance, defensive posture,
 deliberate 10-aircraft same-type `AirStrike` packages, and high-score
-radar-timed pressure attacks remain allowed below that ground-force threshold.
+radar-timed pressure missions remain allowed below that ground-force threshold.
 
 Artillery and V2-style siege units use stricter fire discipline than the mobile
 screen. Tactical AI assigns them to static buildings, defenses, production,
@@ -268,9 +268,17 @@ radar/intel contact.
 Damaged vehicles and aircraft can leave active missions once they fall to the
 configured health threshold, currently 50 percent. They are ordered to repair,
 resupply, return to base, or fall back. The attack group itself keeps fighting:
-the mission board and team assembly logic immediately try to send replacements
-toward the combat zone with a configured replacement target of 200 percent of
-the departing unit combat power.
+the mission board sends replacements toward the combat zone with a configured
+replacement target of 200 percent of the departing unit combat power, while
+dedicated attack groups keep repaired members reserved and send them back to
+their frozen target.
+
+Dedicated attack groups are controlled by `AttackGroupsManager` when enabled.
+Each Tactical AI player owns up to three persistent 50-unit ground groups.
+Assignment is permanent, units are forced to the group assembly point until the
+50-unit threshold is physically present, the radar analyzer selects the weakest
+enemy base target, and post-launch supply batches follow the attack instead of
+pulling the group home.
 
 Chinook-style air transports are treated as logistics assets, not empty attack
 units. The dedicated Special Missions controller keeps up to three air
@@ -321,41 +329,34 @@ Tactical MCVs use the constrained MCV manager instead of the normal expansion
 manager, so construction vehicles deploy near the main base rather than driving
 to remote map-wide expansion targets.
 
-## Team Coordination
+## Team Coordination And Attack Groups
 
-When two or more Tactical AI players are allied, individual offensive missions
-are suppressed and each bot computes the same deterministic team assembly
-points from team home positions, enemy home positions, and map size. The Red
-Alert profile keeps three shared restock points alive by default, even on
-smaller maps, while the engine setting can still lower that for other mods.
-Each point is placed about 25 percent of the way from the team base center
-toward the enemy team center, then shifted sideways for multiple points.
+`AttackGroupsManager` owns the main Red Alert attack groups when
+`EnableDedicatedAttackGroups` is enabled. Each Tactical AI player keeps up to
+three deterministic assembly points placed forward from its base toward the
+enemy team center, with sideways spacing so the groups form separate lanes.
 
 Ground mobile units that are not harvesters, MCVs, aircraft, ships, cash
-trucks, mine layers, engineers, or spies/thieves are reserved for these shared
-assembly points. Tanya/commando-style units are now eligible assembly escorts,
-and each local launch includes two to three of them when enough are available.
-When 50 team ground units are assembled at one point, each local bot sets its
-own physically assembled
-contribution to aggressive stance and attack-moves it toward the weakest known
-enemy base. A commando shortfall is logged but no longer blocks a stocked
-50-unit pool from launching after heavy losses. Each full pool uses a separate
-lateral attack lane around the enemy base target so the three groups do not
-collapse into one center fight. After a launch, the same assembly point remains
-active as a restock queue, waits until the launched wave has cleared below half
-strength near the point, and then starts filling back to 50. Protected engineer
-support teams are reserved outside this attack pool. Up to six local teams are formed
-around one engineer, rifle guards, rocket guards, and two to three
-Tanya/commando-style guards; up to three full teams trail launched attacks at a
-safe distance and attempt normal `CaptureActor` or `C4` orders only against
-visible suitable buildings near the attack target. Incomplete or extra teams
-hold inside base reserve until they reach full size. Base defense and
-retreat/refit can still preempt these reservations, so an attacked base can pull
-units away from assembly.
+trucks, mine layers, engineers, or spies/thieves can be permanently reserved for
+one of these dedicated groups. Once assigned, they cannot be used by normal
+missions, emergency defense, team defense pooling, or engineer support. They are
+ordered back to the assembly point until 50 live members are physically present.
+At launch, the radar analyzer and known enemy-base model select the weakest
+defended enemy base; the group keeps attacking that lane, with only individually
+damaged vehicles or aircraft allowed to leave for repair. Repaired members
+return to the group target, and new supply batches follow while enough original
+attackers survive.
+
+Protected engineer support teams are reserved outside this attack pool. Up to
+six local teams are formed around one engineer, rifle guards, rocket guards, and
+two to three Tanya/commando-style guards; full teams trail the active dedicated
+attack target at a safe distance and attempt normal `CaptureActor` or `C4`
+orders only against visible suitable buildings near the target. Incomplete or
+extra teams hold inside base reserve until they reach full size.
 
 Team defense pooling is enabled by default for Tactical AI allies. Each player
 reserves a configured share of its eligible ground combat force for allied base
-perimeters before the remaining units contribute to team assembly. The Red
+perimeters after dedicated attack-group reservations are honored. The Red
 Alert profile reserves 50 percent locally, distributes pooled defenders across
 all allied base perimeters, and gives the weakest allied base a 20 percent
 extra quota weight.
