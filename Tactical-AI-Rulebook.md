@@ -64,7 +64,7 @@ decision, the lower-numbered rule has priority.
 | 13 | Unassigned non-attack units defend team bases with 70 percent on the enemy-facing border and 30 percent inside the base. | Team coordination and posture split defenders between perimeter cells and critical-building guard cells. |
 | 14 | Naval and attack-air patrols are refreshed continuously. | Combat-capable ships and aircraft receive recurring scan/patrol orders instead of idling. Naval transports ferry tanks across useful water and otherwise hold in safer water. |
 | 15 | Combat groups avoid static standoffs: they focus fire visible priority targets without overkill, keep tanks forward, trail AA/support safely, pull damaged vehicles, and keep artillery spaced behind stable targets. | Mission and team order helpers split artillery from screens, issue moving-fire refreshes, assign bounded focus-fire attackers, move tanks to the objective, trail AA/support behind the tank screen, and route damaged units to repair/refit. |
-| 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | Tactical posture lands and loads three standby air transports per player; mission logic launches full transports through low-exposure ingress routes and returns them to reload. |
+| 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | `SpecialMissionsManager` reserves three air transports per player, loads each with two Tanya/commando units, two engineers, and four rocket soldiers, waits for satellite-grade radar before launch, scores rear/flank ingress around known anti-air, unloads behind enemy bases, orders `C4`/capture/rocket escort work, and returns surviving Chinooks to repair and reload. |
 | 17 | Five attack aircraft per player are reserved for radar-assisted nuclear/demolition truck interception. | Tactical posture withholds configured interceptors from normal strike packages and assigns them to priority truck contacts. |
 | 18 | Naval production is capped by useful water size and transport ships are capped separately. | Unit production computes a deterministic water-size combat ship cap and limits naval transports to three per player in the tactical profile. |
 
@@ -100,13 +100,17 @@ trucks. They do not receive individual ordinary target orders against random
 vehicles or buildings while waiting for a ten-aircraft strike group.
 
 Chinook-style air transports are capped to three tactical standby transports
-per Red Alert tactical player. They land inside the base and load Tanya,
-engineer, and rocket soldier passengers (`e7`, `e6`, `e3`) for rear-area
-capture and demolition missions. Extra unassigned air transports are ordered to
-land rather than hover empty.
+per Red Alert tactical player. `SpecialMissionsManager` reserves them away from
+ordinary mission, team, and posture assignment, lands them inside the base, and
+loads Tanya, engineer, and rocket soldier passengers (`e7`, `e6`, `e3`) for
+rear-area capture and demolition missions. Extra unassigned air transports are
+ordered to land rather than hover empty.
 
 Special-operations air insertions use flanking waypoints scored against known
-anti-air coverage before unloading behind enemy lines.
+anti-air coverage before unloading behind enemy lines. The dedicated Chinook
+cycle waits for satellite-grade radar, avoids non-team cargo, launches only full
+teams, repeats objective orders after unload, then sends surviving transports to
+repair/reload.
 
 ## Team Assembly Rules
 

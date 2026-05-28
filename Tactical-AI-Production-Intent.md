@@ -73,11 +73,17 @@ raises an early `need_heavy_vehicles` signal when tank or artillery floors are
 not met, and maps reserve/support/core-combat needs to vehicle-first candidate
 lists before falling back to ordinary buildable combat actors.
 
-Special-operations demand asks for configured Tanya/engineer/spy/thief actor
-types and insertion transports only when fair intel has identified a valuable
-enemy building that is suitable for a small capture, infiltration, or demolition
-attempt. The normal builders still decide whether the requested unit is legal
-for the current faction, prerequisites, queue, and map.
+Special Mission demand maintains the full Chinook package before launch:
+`need_special_mission_air_transports`, `need_special_mission_tanyas`,
+`need_special_mission_engineers`, and
+`need_special_mission_rocket_soldiers`. The default Red Alert profile aims for
+three Chinooks, each loaded with two Tanya/commando units, two engineers, and
+four rocket soldiers. Legacy special-operations demand still asks for configured
+Tanya/engineer/spy/thief actor types and insertion transports when fair intel
+has identified a valuable enemy building that is suitable for a smaller capture,
+infiltration, or demolition attempt. The normal builders still decide whether
+the requested unit is legal for the current faction, prerequisites, queue, and
+map.
 
 Engineer close-guard demand is active whenever live engineers are walking or
 standing on the map without enough unassigned configured escorts. The Red Alert

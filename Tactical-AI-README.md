@@ -273,12 +273,14 @@ toward the combat zone with a configured replacement target of 200 percent of
 the departing unit combat power.
 
 Chinook-style air transports are treated as logistics assets, not empty attack
-units. The posture manager keeps up to three loaded air transports on standby
-near the central base area, refills them with Tanya, engineer, and rocket
-passengers, and keeps damaged transports in the repair/refit flow. Special
-operations transports wait until full, use low-exposure routes around known
-anti-air and radar/intel contacts, unload behind enemy lines, then return to
-base for repair and reload instead of loitering in the combat zone.
+units. The dedicated Special Missions controller keeps up to three air
+transports reserved per player, fills each with two Tanya/commando units, two
+engineers, and four rocket soldiers, and keeps damaged transports in the
+repair/refit flow. Special Mission transports wait until full, use
+low-exposure routes around known anti-air and radar/intel contacts, unload
+behind enemy lines, give Tanya `C4`, engineer `CaptureActor`/repair, and rocket
+escort orders, then return to base for repair and reload instead of loitering in
+the combat zone.
 
 Engineer operations now include oil-field work. Guarded engineer teams can
 capture visible oil assets and repair damaged allied oil fields when possible.
@@ -393,9 +395,11 @@ guardrail used by committed major assaults.
 
 Specialist units are modeled as ordinary OpenRA game roles. Tanya is classified
 as commando/special forces, engineers as capture specialists, and spies/thieves
-as infiltrators. The Red Alert tactical profile asks the existing production
-modules for these units plus Chinook, landing craft, or APC transports when a
-known enemy building is valuable and weakly guarded.
+as infiltrators. The Red Alert tactical profile now has a dedicated Special
+Missions controller for Chinook insertion cycles and still lets the mission
+board use landing craft or APCs for smaller capture/infiltration plans.
+Production intent raises exact shortfall demands for the three-Chinook package:
+air transports, Tanya/commando units, engineers, and rocket soldiers.
 
 Engineers that are walking or standing on the map receive continuous close
 guards outside the normal perimeter budget: one configured rifle soldier and

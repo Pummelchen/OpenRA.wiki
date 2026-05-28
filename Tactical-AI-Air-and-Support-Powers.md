@@ -22,8 +22,10 @@ Air behavior:
   waypoints around known anti-air contacts using `AirStrikeAntiAirSecurityMargin`,
   and only then receives its final target order. This avoids the direct
   own-base-to-enemy-base line and reduces distraction by unrelated targets.
-- Transport aircraft are excluded from this waiting patrol until a transport or
-  special-operations mission assigns them.
+- Transport aircraft are excluded from this waiting patrol. The dedicated
+  Special Missions controller owns the three Chinook-style insertion aircraft,
+  keeps them landed for boarding, and uses radar-scored rear/flank routes before
+  unloading.
 - Aircraft are recalled after `AirStrikeCommitTicks`.
 
 Support powers:

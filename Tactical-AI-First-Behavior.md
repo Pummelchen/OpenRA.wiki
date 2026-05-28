@@ -38,11 +38,12 @@ Milestone 1 behavior is active for the Red Alert `tactical` bot profile:
 - retreats/refits ordinary tactical groups when group damage crosses the
   configured threshold; committed major assaults only withdraw when visible
   enemy defensive strength is stronger than the configured assault threshold
-- forms special-operations teams from Tanya/commando, engineer, spy, and thief
-  roles when a high-value enemy building is known and weakly guarded
-- loads those specialists into available Chinook, landing craft, or APC
-  transports, prefers air insertion first, and uses naval insertion when a
-  shoreline/landing zone is available
+- forms dedicated Chinook Special Mission teams with Tanya/commando, engineer,
+  and rocket-soldier roles, while legacy special-operations teams can still use
+  spies/thieves, landing craft, or APCs for smaller capture/infiltration plans
+- reserves three Chinook-style transports per AI, loads each one to the
+  configured team mix, and launches the air insertion only after
+  satellite-grade radar can score the route
 - chooses rear or flank insertion cells away from the direct own-base-to-target
   axis, rejects air routes with known anti-air exposure, rejects naval routes
   with known naval threat exposure, and aborts when the objective becomes too

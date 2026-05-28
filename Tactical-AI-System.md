@@ -49,6 +49,8 @@ Main runtime pieces:
 - `EnemyBaseModel`
 - `TerrainGraph`
 - `ForceRegistry`
+- `RadarMapAnalyzer`
+- `SpecialMissionsManager`
 - `MissionBoard`
 - `ProductionIntent`
 - `TacticalPostureManager`
@@ -132,9 +134,10 @@ Important behavior changes:
 - Damaged vehicles and aircraft may leave active missions at 50 percent health,
   return to repair/refit, and trigger deterministic replacement selection
   toward 200 percent of the departing combat power when eligible units exist.
-- Chinook-style air transports stay loaded on standby near the central base
-  area, avoid empty combat flights, unload special-operation passengers at safer
-  insertion cells, then return for repair and reload.
+- Chinook-style air transports are reserved by `SpecialMissionsManager`, loaded
+  with fixed Tanya/engineer/rocket packages, routed through satellite-radar
+  anti-air scoring, unloaded behind enemy bases, then returned for repair and
+  reload.
 - Mobile ground attackers receive periodic moving-fire refresh orders during
   assaults, raids, counterattacks, and coordinated team launches so they keep
   advancing through combat instead of stopping in static stand-offs.
@@ -184,7 +187,10 @@ The Tactical AI enables more active use of special Red Alert units in skirmish:
 - Engineers capture visible suitable buildings.
 - Tanya/commando units demolish eligible targets and guard engineer teams.
 - Spies/thieves infiltrate suitable buildings.
-- Air/naval/APC transports insert special teams when routes are safer.
+- A dedicated three-Chinook Special Missions cycle inserts Tanya, engineer, and
+  rocket teams when satellite radar finds a safer rear/flank route.
+- Legacy air/naval/APC transports can still insert smaller special teams when
+  routes are safer.
 - Air insertion rejects known anti-air exposure.
 - Naval insertion rejects known naval threat exposure.
 - Teams prefer rear/flank insertion cells rather than direct base-front approaches.
