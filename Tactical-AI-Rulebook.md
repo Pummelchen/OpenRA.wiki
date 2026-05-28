@@ -30,7 +30,9 @@ when local systems compete for the same unit, production budget, or order slot.
 3. **Team economy**: harvester safety, ore spread, oil capture or repair,
    cash-truck sharing, and resource continuity.
 4. **Main attack**: three coordinated 50-unit team attack groups, staging,
-   separate lanes, weakest-base targeting, and bounded refills.
+   separate lanes, weakest-base targeting, bounded refills, and smaller
+   radar-timed pressure attacks when the enemy is expanding, teching,
+   power-thin, low-AA, or out of position.
 5. **Special operations**: loaded transport insertion, engineer capture, Tanya
    demolition, spy or thief infiltration, and reload cycle.
 6. **No-stupid-behavior**: idle, clustered, empty, wrong-target, support-misuse,
@@ -54,14 +56,14 @@ decision, the lower-numbered rule has priority.
 | 5 | Committed attack groups keep fighting, while individually damaged vehicles or aircraft may repair and trigger double-firepower replacement. | Executing assaults keep refreshed attack orders; damaged vehicles/aircraft below the configured threshold can leave for repair, and eligible replacements are sent toward a 200 percent replacement-power target when available. |
 | 6 | Attack groups exclude engineers, harvesters, supply trucks, mobile gap generators, radar jammers, and protected support units, with at most five configured mechanics. | Mission and team assembly selection use rulebook filters and mechanic caps instead of local one-off filters. |
 | 7 | Engineers keep guards and prioritize oil or strategic captures outside main attack groups. | Engineer support teams are built separately and follow attacks at a safer distance. |
-| 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol. | Smaller groups stay on spaced aggressive base-edge patrols. |
+| 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol, and production pushes harder until same-type strike packages exist. | Smaller groups stay on spaced aggressive base-edge patrols; production intent requests `need_air_strike_package` while package count is short, and deliberate strike groups launch at threshold. |
 | 9 | Protected support units stay in support/posture roles. | Mechanics, medics, mobile gap generators, radar jammers, supply trucks, and cash-delivery actors are marked protected. |
 | 10 | Mobile gap and radar-jam support redistributes every 30 seconds across allied base coverage slots. | Support actors receive deterministic team-wide coverage positions around allied base zones, use configured spacing to avoid clustering, and hold when already covering the assigned slot. |
 | 11 | Money crates are collected by configured infantry collectors only. | Crate collection filters reject vehicles and protected support actors. |
-| 12 | Team assembly groups launch only at 50 units, consume the attack half of the force budget, cannot be pulled into defense, and receive up to 50 team refills while originals survive. | Team attacks use proportional launch quotas, launched-actor reservations, and team-bounded refill quotas while at least five original attackers remain alive. |
+| 12 | Team assembly groups launch deliberate assaults at 50 units, but each of the three attack groups may detach smaller pressure attacks on high-value radar timing windows. | Team attacks use proportional launch quotas, launched-actor reservations, bounded 16-18 unit radar pressure detachments, and team-bounded refill quotas while at least five original attackers remain alive. |
 | 13 | Unassigned non-attack units defend team bases with 70 percent on the enemy-facing border and 30 percent inside the base. | Team coordination and posture split defenders between perimeter cells and critical-building guard cells. |
 | 14 | Naval and attack-air patrols are refreshed continuously. | Combat-capable ships and aircraft receive recurring scan/patrol orders instead of idling. Naval transports ferry tanks across useful water and otherwise hold in safer water. |
-| 15 | Artillery prefers static targets or stable combat areas. | Order helpers avoid wasting siege fire on fast moving targets such as harvesters. |
+| 15 | Combat groups avoid static standoffs: they focus fire visible priority targets without overkill, keep tanks forward, trail AA/support safely, pull damaged vehicles, and keep artillery spaced behind stable targets. | Mission and team order helpers split artillery from screens, issue moving-fire refreshes, assign bounded focus-fire attackers, move tanks to the objective, trail AA/support behind the tank screen, and route damaged units to repair/refit. |
 | 16 | Landed Chinooks load mixed Tanya, engineer, and rocket teams for rear-base capture and demolition cycles. | Tactical posture lands and loads three standby air transports per player; mission logic launches full transports through low-exposure ingress routes and returns them to reload. |
 | 17 | Five attack aircraft per player are reserved for radar-assisted nuclear/demolition truck interception. | Tactical posture withholds configured interceptors from normal strike packages and assigns them to priority truck contacts. |
 | 18 | Naval production is capped by useful water size and transport ships are capped separately. | Unit production computes a deterministic water-size combat ship cap and limits naval transports to three per player in the tactical profile. |
@@ -88,6 +90,11 @@ around allied base edges until a same-type group of ten is available. A
 deliberate strike group then targets the weakest defended enemy base using
 flanking ingress points and anti-air exposure scoring.
 
+Production intent keeps pushing `need_air_strike_package` while the largest
+ready same-type aircraft group is below the strike threshold plus interceptor
+reserve. Satellite radar opportunities with low anti-air or valuable static
+targets add priority through `RadarAnalyzerAirProductionPriorityBonus`.
+
 Aircraft on patrol may override everything for detected nuclear or demolition
 trucks. They do not receive individual ordinary target orders against random
 vehicles or buildings while waiting for a ten-aircraft strike group.
@@ -108,6 +115,11 @@ Instead, shared assembly points launch only when the team has 50 eligible ground
 attack units at the point. Each player contributes a proportional local share so
 the team launch remains bounded around the 50-unit rule instead of each player
 launching an independent 50-unit army.
+
+Each assembly lane may also detach a smaller 16-18 unit pressure group when the
+radar analyzer reports a high-score timing window. These pressure attacks keep
+the three-lane structure, use moving-fire orders, and do not replace the 50-unit
+main assault threshold.
 
 Launched attack-group actors are reserved from emergency defense pulls. They
 keep receiving attack-move orders toward the weakest defended enemy base and do
@@ -131,11 +143,29 @@ circling the same refinery-adjacent patch.
 Money crates are collected by configured infantry collectors only. Vehicles are
 not assigned crate collection jobs.
 
+## Radar Map Analyzer Rules
+
+`RadarMapAnalyzer` activates only after radar plus satellite-grade explored-map
+coverage is available. The Red Alert profile requires 95 percent explored-map
+coverage before radar contacts become analyzer input, which matches the intent
+that this system starts after GPS/satellite launch rather than ordinary early
+radar.
+
+The analyzer is deterministic and in-engine. It does not call an external model
+server during gameplay. It converts fair OpenRA visibility, GPS/radar contacts,
+and remembered intel into bounded weakness reports for enemy expansions,
+teching, low power, low anti-air, armies out of position, and high-value strike
+targets.
+
+Mission selection may use those reports to bypass the deliberate 50/20/30
+ground attack-mass gate for smaller pressure missions only when the timing score
+and path risk are inside configured limits.
+
 ## How New Code Must Use The Rulebook
 
 Future Tactical AI changes should update this rulebook first, then route the
 affected code through `TacticalRulebook` instead of duplicating local actor
 filters. Current integration points include force selection, role
 classification, mission selection, team assembly and bounded refills, tactical
-posture, aircraft targeting, air and naval transport loading, neural advisor
-constraints, repair priority, and harvester routing.
+posture, radar analysis, aircraft targeting, air and naval transport loading,
+neural advisor constraints, repair priority, and harvester routing.

@@ -65,6 +65,21 @@ python3 tools/tactical-ai/run_skirmish_benchmark.py --dry-run --map 5cf5305b4be0
 
 External model servers are not used by the Tactical AI runtime.
 
+## Radar Map Analyzer
+
+`RadarMapAnalyzer` activates only after radar plus satellite-grade explored-map
+coverage is available (`RadarAnalyzerMinimumExploredMapPercent`, 95 percent in
+the Red Alert profile). It uses deterministic OpenRA state, not an external
+vision/model call, and reports only bounded tactical opportunities: expansions,
+teching, low power, low anti-air, armies out of position, and high-value strike
+targets.
+
+The mission board can use those reports to bypass the deliberate 50/20/30
+attack-mass gate for smaller pressure missions when the timing score and path
+risk are inside configured limits. Team coordination keeps the three main
+assembly lanes, but each lane can detach a 16-18 unit pressure group before the
+full 50-unit launch.
+
 ## Replay Safety
 
 The Tactical AI issues only normal OpenRA orders. It does not directly mutate world state. It avoids wall-clock time, live model calls, and hidden enemy information unless an explicit debug flag is enabled.
@@ -107,6 +122,15 @@ tactical information is split across the per-player `WorldModel`, `IntelMap`,
 `TacticalNeuralCoordinator`. Unit-level role knowledge and current tactical
 assignment live in `ForceRegistry`; whole-plan mission state lives in
 `MissionBoard`.
+
+## Rulebook
+
+Unit and building priorities that must not be lost across future updates are
+centralized in [Tactical AI Rulebook](Tactical-AI-Rulebook). The rulebook is
+loaded per bot through `TacticalAIState`, then consumed by force selection,
+mission selection, team assembly, radar analysis, posture patrols, aircraft
+targeting, harvester routing, building repair priority, air and naval transport
+loading, team refill quotas, and the three deterministic neural advisors.
 
 ## Resource Budgeting
 
@@ -204,18 +228,20 @@ faster. Attack-capable aircraft remain aggressive while patrolling allied base
 loops, but switch to hold-fire discipline once assigned to a strike ingress.
 
 Team coordination no longer runs alternating timed all-in waves. Shared team
-assembly points launch only when the team has 50 eligible ground attack units at
-the point. Those launched units are reserved from defensive pulls, attack the
-weakest known enemy base without retreating, and receive a team-bounded refill
-stream of up to 50 additional units while at least five original attackers
-remain alive. Mechanics are capped at five in the launched attack group.
+assembly points launch deliberate attacks when the team has 50 eligible ground
+attack units at the point, but each of the three lanes may detach a 16-18 unit
+pressure group when the radar analyzer reports a high-score timing window.
+Launched units are reserved from defensive pulls, attack the selected enemy
+target without retreating, and receive a team-bounded refill stream of up to 50
+additional units while at least five original attackers remain alive. Mechanics
+are capped at five in the launched attack group.
 
 Most offensive enemy-base operations are gated by force mass: at least 50
 available ground combat units, including 20 configured tank-role units and 30
 supporting units, must be ready before raids, assaults, support actions,
 amphibious attacks, or counterattacks start. Reconnaissance, defensive posture,
-and deliberate 10-aircraft same-type `AirStrike` packages remain allowed below
-that ground-force threshold.
+deliberate 10-aircraft same-type `AirStrike` packages, and high-score
+radar-timed pressure attacks remain allowed below that ground-force threshold.
 
 Artillery and V2-style siege units use stricter fire discipline than the mobile
 screen. Tactical AI assigns them to static buildings, defenses, production,

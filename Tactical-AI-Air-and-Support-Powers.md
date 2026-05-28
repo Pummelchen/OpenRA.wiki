@@ -7,6 +7,10 @@ Air behavior:
 - Direct air strikes require at least `MinimumAirStrikeAircraftPerType` ready
   attack aircraft of the same actor type; the Red Alert profile sets this to
   10 and assigns at most 10 aircraft to the package.
+- Production intent keeps pushing `need_air_strike_package` while the largest
+  ready same-type aircraft group is below the strike threshold plus interceptor
+  reserve. Satellite radar opportunities with low anti-air or valuable static
+  targets add priority through `RadarAnalyzerAirProductionPriorityBonus`.
 - Unassigned attack-capable aircraft do not join single-aircraft strike runs.
   They are grouped by actor type and patrol allied base outer perimeters using
   refreshed loop waypoints every `AirPatrolOrderInterval` ticks. The patrol
