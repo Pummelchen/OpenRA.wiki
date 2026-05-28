@@ -22,6 +22,7 @@ This wiki is the canonical documentation location for the OpenRA Tactical AI wor
 
 - [[First Behavior|Tactical-AI-First-Behavior]]
 - [[Rulebook|Tactical-AI-Rulebook]]
+- [[Rulebook Production Plan|Tactical-AI-Rulebook-Production-Plan]]
 - [[Raiding|Tactical-AI-Raiding]]
 - [[Air and Support Powers|Tactical-AI-Air-and-Support-Powers]]
 - [[Naval Operations|Tactical-AI-Naval-Operations]]

@@ -17,6 +17,29 @@ The rulebook is loaded independently for every Tactical AI player through
 logs may report rulebook decisions, but live gameplay decisions do not depend on
 external databases or model servers.
 
+## Commander Intent Layers
+
+Every Tactical AI player loads the same high-level intent hierarchy before the
+individual rules. These layers describe what the rules are trying to preserve
+when local systems compete for the same unit, production budget, or order slot.
+
+1. **Base survival**: repairs, power reserve, construction yard, production,
+   economy, radar, and key-building defenses.
+2. **Team defense**: pooled perimeter defense, emergency response, weakest
+   allied base protection, and mobile reserve.
+3. **Team economy**: harvester safety, ore spread, oil capture or repair,
+   cash-truck sharing, and resource continuity.
+4. **Main attack**: three coordinated 50-unit team attack groups, staging,
+   separate lanes, weakest-base targeting, and bounded refills.
+5. **Special operations**: loaded transport insertion, engineer capture, Tanya
+   demolition, spy or thief infiltration, and reload cycle.
+6. **No-stupid-behavior**: idle, clustered, empty, wrong-target, support-misuse,
+   and harvester-combat corrections.
+7. **Air and naval capacity**: ten-aircraft strikes, interceptor patrols, spaced
+   patrol loops, ship caps, and transport safety.
+8. **Explainability**: log which rule or layer won before issuing ordinary
+   deterministic OpenRA orders.
+
 ## Priority Order
 
 Lower numbers win. When two systems want to handle the same actor or funding
@@ -28,7 +51,7 @@ decision, the lower-numbered rule has priority.
 | 2 | Emergency base defense overrides assembly and normal posture. | Tactical posture and team coordination pull eligible responders to the attacked perimeter first. |
 | 3 | Detected nuclear or demolition trucks are priority aircraft targets. | Attack-capable aircraft override patrol and strike duties to intercept them. |
 | 4 | Harvesters avoid combat areas and spread over safe team-side ore fields. | Harvester routing scores threat, crowding, base distance, and travel distance. |
-| 5 | Committed attack groups do not retreat once launched. | Executing assaults keep refreshed attack orders and receive refills while original attackers survive. |
+| 5 | Committed attack groups keep fighting, while individually damaged vehicles or aircraft may repair and trigger double-firepower replacement. | Executing assaults keep refreshed attack orders; damaged vehicles/aircraft below the configured threshold can leave for repair, and eligible replacements are sent toward a 200 percent replacement-power target when available. |
 | 6 | Attack groups exclude engineers, harvesters, supply trucks, mobile gap generators, radar jammers, and protected support units, with at most five configured mechanics. | Mission and team assembly selection use rulebook filters and mechanic caps instead of local one-off filters. |
 | 7 | Engineers keep guards and prioritize oil or strategic captures outside main attack groups. | Engineer support teams are built separately and follow attacks at a safer distance. |
 | 8 | Attack aircraft strike only in same-type groups of ten; otherwise they patrol. | Smaller groups stay on spaced aggressive base-edge patrols. |

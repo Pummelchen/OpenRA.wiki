@@ -31,3 +31,4 @@
 - [[Neural Networks|Tactical-AI-Neural-Networks]]
 - [[Adaptive Skirmish Training|Tactical-AI-Adaptive-Skirmish-Training]]
 - [[Audit|Tactical-AI-Audit]]
+- [[Rulebook Production Plan|Tactical-AI-Rulebook-Production-Plan]]

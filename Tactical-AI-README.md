@@ -241,9 +241,10 @@ radar/intel contact.
 
 Damaged vehicles and aircraft can leave active missions once they fall to the
 configured health threshold, currently 50 percent. They are ordered to repair,
-resupply, return to base, or fall back, and the mission board tries to add
-replacement units with comparable role and firepower so attack groups do not
-quietly shrink below their intended strength.
+resupply, return to base, or fall back. The attack group itself keeps fighting:
+the mission board and team assembly logic immediately try to send replacements
+toward the combat zone with a configured replacement target of 200 percent of
+the departing unit combat power.
 
 Chinook-style air transports are treated as logistics assets, not empty attack
 units. The posture manager keeps up to three loaded air transports on standby
@@ -306,15 +307,15 @@ Ground mobile units that are not harvesters, MCVs, aircraft, ships, cash
 trucks, mine layers, engineers, or spies/thieves are reserved for these shared
 assembly points. Tanya/commando-style units are now eligible assembly escorts,
 and each local launch includes two to three of them when enough are available.
-When 25 team ground units are assembled at one point, each local bot sets its
+When 50 team ground units are assembled at one point, each local bot sets its
 own physically assembled
 contribution to aggressive stance and attack-moves it toward the weakest known
 enemy base. A commando shortfall is logged but no longer blocks a stocked
-25-unit pool from launching after heavy losses. Each full pool uses a separate
+50-unit pool from launching after heavy losses. Each full pool uses a separate
 lateral attack lane around the enemy base target so the three groups do not
 collapse into one center fight. After a launch, the same assembly point remains
 active as a restock queue, waits until the launched wave has cleared below half
-strength near the point, and then starts filling back to 25. Protected engineer
+strength near the point, and then starts filling back to 50. Protected engineer
 support teams are reserved outside this attack pool. Up to six local teams are formed
 around one engineer, rifle guards, rocket guards, and two to three
 Tanya/commando-style guards; up to three full teams trail launched attacks at a
@@ -327,7 +328,7 @@ units away from assembly.
 Team defense pooling is enabled by default for Tactical AI allies. Each player
 reserves a configured share of its eligible ground combat force for allied base
 perimeters before the remaining units contribute to team assembly. The Red
-Alert profile reserves 30 percent locally, distributes pooled defenders across
+Alert profile reserves 50 percent locally, distributes pooled defenders across
 all allied base perimeters, and gives the weakest allied base a 20 percent
 extra quota weight.
 
@@ -391,7 +392,7 @@ If the objective becomes too heavily defended, the mission aborts into
 retreat/refit.
 
 Team-coordinated engineer support is separate from transport insertion.
-Engineers do not join the 25-unit ground attack pool. Instead, when a team
+Engineers do not join the 50-unit ground attack pool. Instead, when a team
 assembly attack has launched, full protected engineer support teams trail the
 main force by the configured distance, keep their guards in attack-anything
 stance, and only move in for capture or demolition when the visible local threat

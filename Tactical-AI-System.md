@@ -115,7 +115,7 @@ The AI classifies units into roles such as scout, infantry screen, tank, anti-ar
 
 Important behavior changes:
 
-- Engineers are excluded from main 25-unit attack pools.
+- Engineers are excluded from main 50-unit attack pools.
 - Engineer teams require guards: rifle, rocket, and Tanya/commando support.
 - Attack groups require Tanya/commando escorts when configured.
 - Guarded engineers can capture visible oil assets and repair damaged allied oil fields when possible; captured oil is treated as a key asset for defense demand.
@@ -130,8 +130,8 @@ Important behavior changes:
   capacity gate so air pressure is not blocked by unrelated strategic ground
   missions.
 - Damaged vehicles and aircraft may leave active missions at 50 percent health,
-  return to repair/refit, and trigger deterministic replacement selection so
-  attack groups keep comparable role coverage and firepower.
+  return to repair/refit, and trigger deterministic replacement selection
+  toward 200 percent of the departing combat power when eligible units exist.
 - Chinook-style air transports stay loaded on standby near the central base
   area, avoid empty combat flights, unload special-operation passengers at safer
   insertion cells, then return for repair and reload.
@@ -167,10 +167,10 @@ Team behavior:
 
 - The Red Alert tactical profile keeps three shared attack restock points active by default.
 - Assembly points are placed about 25 percent from the team base center toward enemy bases.
-- Local attack pools launch when at least 25 team ground units are assembled at their point.
+- Local attack pools launch when at least 50 team ground units are assembled at their point.
 - Each launched pool uses its own lateral attack lane around the weakest enemy base so the three pools do not collapse into one center combat zone.
-- After launch, the same assembly point remains a restock queue, waits for the launched wave to clear below half strength near the point, and then fills back to 25 for the next wave.
-- Tanya/commando escorts are included when available; a shortage is logged instead of blocking a fully stocked 25-unit pool after hard fights.
+- After launch, the same assembly point remains a restock queue, waits for the launched wave to clear below half strength near the point, and then fills back to 50 for the next wave.
+- Tanya/commando escorts are included when available; a shortage is logged instead of blocking a fully stocked 50-unit pool after hard fights.
 - Team-launched attack groups also receive moving-fire refresh orders, with
   artillery kept under the same static-target discipline as local missions.
 - Emergency defense overrides assembly and pulls at least 25 nearby allied units when possible.

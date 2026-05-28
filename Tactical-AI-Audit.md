@@ -38,7 +38,7 @@ The audit is not a full upstream OpenRA engine rewrite review. Engine code is in
 5. Team coordination
    - Check deterministic assembly-point calculation across allied bots.
    - Check map-size thresholds, minimum configured point count, and 1/2/3 point selection.
-   - Verify 25-unit persistent restock queues, weakest-base lane targeting, reservations, and suppression of individual attacks.
+   - Verify 50-unit persistent restock queues, weakest-base lane targeting, reservations, and suppression of individual attacks.
    - Verify money-truck sharing uses `DeliverCash` orders and does not mutate resources directly.
 
 6. Production, posture, special operations, and support powers
@@ -76,7 +76,7 @@ The audit fixed the following issues:
 - Team assembly counts now use the same eligible ground-force surface as local
   assembly reservations. Engineers, spies/thieves, mine layers, cash trucks,
   harvesters, aircraft, ships, and MCV-like transformers no longer inflate the
-  shared 25-unit launch threshold. Commando escorts remain eligible but a
+  shared 50-unit launch threshold. Commando escorts remain eligible but a
   shortage no longer blocks a stocked team pool after heavy losses.
 - Team coordinated launch is skipped when no active enemy players remain.
 - Per-player radial and air scout direction caches are pruned when actors die,
