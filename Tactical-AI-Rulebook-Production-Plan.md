@@ -74,3 +74,34 @@ Engineer support teams remain separate from the 50-unit attack group.
    spacing, interceptors, ship caps, and transport safety.
 10. **Review, Validation, And Publication**: validate, update the wiki, commit,
     and push only after clean checks.
+
+## Execution Status
+
+All ten phases are now worked down against the fork implementation.
+
+| Phase | Status | Evidence |
+| --- | --- | --- |
+| 1. Rulebook Command Layers | Done | `TacticalRulebook.SummaryFields()` emits eight `intent_layer_*` fields for every Tactical AI player. |
+| 2. Attack Team Standardization | Done | Red Alert uses `TeamAssemblyUnitThreshold: 50`, and stale 25-unit attack-team wording has been removed from local docs and wiki docs. |
+| 3. Individual Repair With Group Commitment | Done | `MissionBoard` no longer skips damaged-unit repair handling for committed attacks, so the group keeps attacking while damaged vehicles or aircraft leave individually. |
+| 4. Double-Firepower Replacement | Done | `DamagedUnitReplacementPowerPercent` defaults to 200 and `MissionBoard` selects replacements toward that target power. |
+| 5. Team Assembly Repair Replacement | Done | `TeamCoordinationManager` removes damaged launched vehicles from the committed roster, queues repair/refit, and sends same-lane replacements toward the same 200 percent target under the existing refill cap. |
+| 6. Base Survival And Team Defense Documentation | Done | The rulebook defines base survival and team defense intent layers before the priority table. |
+| 7. Economy And Special Operations Documentation | Done | The rulebook defines team economy and special operations intent layers, including oil/cash/transport cycles. |
+| 8. No-Stupid-Behavior Documentation | Done | The rulebook defines the no-stupid-behavior layer for idle, clustered, empty, wrong-target, support-misuse, and harvester-combat corrections. |
+| 9. Air/Naval Capacity Documentation | Done | The rulebook defines the air/naval capacity layer for aircraft packages, interceptors, patrol spacing, ship caps, and transport safety. |
+| 10. Review, Validation, And Publication | Done | The implementation was reviewed for stale rules, mutation hazards, order legality, YAML loading, compile errors, and test regressions before commit and push. |
+
+## Validation Run
+
+- `git diff --check`: passed.
+- Stale rule search for obsolete 25-unit/all-in wording: passed; remaining
+  matches are removal notes or this execution table.
+- `PATH=/usr/local/share/dotnet:$PATH make check DOTNET=/usr/local/share/dotnet/dotnet`:
+  passed with zero build warnings and zero build errors.
+- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh ra --check-yaml`: passed.
+- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh cnc --check-yaml`: passed.
+- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh d2k --check-yaml`: passed.
+- `PATH=/usr/local/share/dotnet:$PATH ./utility.sh ts --check-yaml`: passed.
+- `PATH=/usr/local/share/dotnet:$PATH make tests DOTNET=/usr/local/share/dotnet/dotnet`:
+  passed, 489 tests passed and 2 skipped.
