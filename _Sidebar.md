@@ -1,6 +1,12 @@
-## OpenRA Tactical AI
+## Supreme Allied Command AI
 
 - [[Home]]
+- [[Development Plan|Development-Plan]]
+- [[AI Model|AI-Model]]
+- [[Expected Outcome|Expected-Outcome]]
+
+## Legacy Tactical AI design notes
+
 - [[Tactical AI System|Tactical-AI-System]]
 - [[Tactical AI README|Tactical-AI-README]]
 

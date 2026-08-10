@@ -1,16 +1,21 @@
-# OpenRA Tactical AI Wiki
+# Supreme Allied Command AI — Wiki
 
-This wiki is the canonical documentation location for the OpenRA Tactical AI work.
+Home of the Pummelchen OpenRA fork's AI project: a hybrid LLM + deterministic bot architecture in which up to four allied AI bots fight as **one coordinated army**, commanded by a single strategic brain. The design target is an AI team that is **nearly impossible to beat by skilled human players**.
 
-## Start Here
+## Current project
 
-- [[Tactical AI System|Tactical-AI-System]]
-- [[Tactical AI README|Tactical-AI-README]]
+- [[Development Plan|Development-Plan]] — the P0–P10 roadmap and current status
+- [[AI Model|AI-Model]] — the Gemma stack, hybrid hierarchy, and coalition architecture
+- [[Expected Outcome|Expected-Outcome]] — what the skilled human player is up against
 
-## Implementation Notes
+## Legacy Tactical AI design notes
+
+These pages document the earlier scripted/rule-based "Tactical AI" design that predates the hybrid LLM architecture. They are kept for reference; the implemented system is the one described under **Current project**.
 
 ### Architecture
 
+- [[Tactical AI System|Tactical-AI-System]]
+- [[Tactical AI README|Tactical-AI-README]]
 - [[Current AI Map|Tactical-AI-Current-AI-Map]]
 - [[Commander Scaffold|Tactical-AI-Commander-Scaffold]]
 - [[World Model and Intel|Tactical-AI-World-Model-and-Intel]]

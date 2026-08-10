@@ -1,0 +1,73 @@
+# Development Plan (P0–P10)
+
+The roadmap for the Supreme Allied Command AI, in dependency order. Each phase is testable on its own; the headless simulation harness from P0 is what makes every later phase verifiable without launching the game.
+
+Status legend: ✅ done · 🔶 in progress · ⬜ planned
+
+## P0 — Headless simulation harness — ✅ complete (2026-08-10)
+
+The linchpin: an engine-side API that runs a full skirmish world with no renderer, window, or audio device.
+
+- `OpenRA.Game/HeadlessSkirmish.cs` — public entry point that builds a lobby of bot clients (plus the admin observer the engine requires), creates the world, and ticks it through the normal order pipeline.
+- `OpenRA.Mods.Common/UtilityCommands/SimulateCommand.cs` — `--simulate MAP=<uid|path> [BOTS] [TEAMS] [TICKS] [SEED] [BOT]`.
+- Verified: 4v4 / 1v1 / 2v1 runs complete with all bots enabled; deterministic per seed; natural game over + winners reported; per-team LLM consultations with the radar image attached; 9000 ticks in ~37 s wall time.
+- Also surfaced and fixed six real bugs (see the P0 commit `7f83ba014b`): external brain never consulted the model (integer overflow in consultation pacing), missing `/decide` suffix, radar capture out-of-bounds on offset maps, position-less Player actors crashing intel/force/strength loops, game-over never firing headless (delayed actions), and the plan cache not being scoped per team.
+
+Unblocks: self-play, batch evaluation, scenario testing, automated tests (P9), self-play training (P10).
+
+## P1 — In-game validation — ⬜
+
+Validate the AI in the real game with the full Gemma stack running: bots activate, the coalition ticks, LLM intents apply, radar captures are attached. Fix anything the harness cannot see (UI-side, timing, resource leaks).
+
+## P2 — Force registry + order arbiter + reserve — ⬜
+
+- **Force registry**: central, team-wide accounting of every unit and building (per-owner class counts, strength, readiness, center) — the deterministic backbone the commander reasons over.
+- **Order arbiter**: prevents conflicting orders on the same unit when several mission types (attack, feint, transport, retreat) are active — one authority decides what each unit does.
+- **Reserve**: an uncommitted strategic reserve that is only committed when the commander commits it; base defense and economy are never drained by raids.
+
+## P3 — LLM context compression + tool interface — ⬜
+
+- Compress the team snapshot so the model's limited context is spent on what matters (aggregate compositions, threat deltas, decisive events) instead of raw unit lists.
+- Structured tool interface over the C#↔LLM contract (`ai/COMMAND_API.md`): missions, intel queries, engagement estimates, threat fields — so the model can ask for what it needs instead of receiving everything.
+
+## P4 — Combat estimator + target scoring + route planner — ⬜
+
+- **Combat estimator**: predict engagement outcomes from composition, terrain, and status (who wins, at what cost).
+- **Target scoring**: value enemy targets (economy vs military vs tech) by impact and risk.
+- **Route planner**: plan approach routes that respect terrain risk, anti-air coverage, and friendly support ranges.
+
+## P5 — Mission phases + time-on-target + combined arms — ⬜
+
+- Missions gain explicit phases (approach → assault → withdraw) with per-phase behavior and abort conditions.
+- **Time-on-target**: coordinate multiple forces (armor push + air strike + naval landing) to hit the same target at the same moment.
+- **Combined arms**: mission composition rules that pair armor with infantry support, air cover, and engineering.
+
+## P6 — Recon execution, counterattack-after-defense, support-power direction — ⬜
+
+- Real recon missions: patrol routes, probe-and-report, aggressive scouting of the least-explored regions.
+- Counterattack-after-defense: when the enemy's attack is repelled, launch the counter into the weakened enemy force instead of re-turtling.
+- Support-power direction: choose where and when to direct superweapons/support powers based on target scoring and threat fields.
+
+## P7 — Opponent model completion + bait/fake retreat — ⬜
+
+- Complete the opponent model: playstyle classification (rusher/turtler/eco), build-order prediction, reaction tendencies (does it over-respond to raids? does it chase?).
+- **Bait**: deliberately expose a weak target to draw the enemy into an ambush.
+- **Fake retreat**: break contact, lure the pursuer into kill zones, then re-engage.
+
+## P8 — Difficulty config + match telemetry — ⬜
+
+- Difficulty settings that scale the AI from fair-but-tough to the full "nearly impossible" target (consultation cadence, coordination depth, deception frequency, handicap).
+- Post-match telemetry: decisions, missions, LLM prompts/replies, engagements — aggregated so tuning is data-driven.
+
+## P9 — Automated tests — ⬜
+
+Unit and integration tests on the bot logic, run headless via the P0 harness: deterministic scenarios (fixed maps, fixed seeds), regression tests for each module, and CI integration.
+
+## P10 — Self-play + optimization — ⬜
+
+- Self-play: AI-vs-AI batch evaluation over many seeds/maps to find weak spots (the P0 harness is the engine for this).
+- Optimization: tune parameters (posture thresholds, mission priorities, production mixes) from match telemetry; optionally use the telemetry to refine the LLM prompt.
+
+## Current status
+
+P0 complete and committed (`7f83ba014b`). The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented and verified in headless simulation; the remaining phases build the depth described above on that foundation.
