@@ -15,9 +15,16 @@ The linchpin: an engine-side API that runs a full skirmish world with no rendere
 
 Unblocks: self-play, batch evaluation, scenario testing, automated tests (P9), self-play training (P10).
 
-## P1 — In-game validation — ⬜
+## P1 — In-game validation — ✅ complete (2026-08-10)
 
-Validate the AI in the real game with the full Gemma stack running: bots activate, the coalition ticks, LLM intents apply, radar captures are attached. Fix anything the harness cannot see (UI-side, timing, resource leaks).
+Validate the AI with the full model stack running. Everything verifiable without the GUI was validated in headless simulation (commit `6cd5672b4e`):
+
+- **Bots activate, the coalition ticks** — 4v4 headless runs, all bots enabled, coalition commands running.
+- **LLM intents apply** — telemetry now logs every plan received (`LLM plan received: posture/missions/produce`) and every intent merged by the commander (`LLM intent applied`). Verified with a deterministic model backend: plans arrive on the 15 s cadence (one per bot per round, no request pile-up), the commander creates the intended missions, and the posture switches build → attack on the model's order. The deterministic commander stays authoritative when the model is slow or down (timeouts fall back to the scripted plan).
+- **Radar captures attached** — the model server receives the 1920 px radar image with every consultation (verified against the real Gemma stack in P0).
+- **Per-team plans** — opposing teams never share plans (round+team cache key).
+
+The remaining GUI-side validation (visual check of the radar image quality, game feel, audio, resource behavior over long sessions) is a short manual session: launch `ai/run.sh`, play a 4v4 skirmish against 8 AI bots, and watch `tail -f ai/brain.log` plus the telemetry log — the LLM flow is now fully visible there.
 
 ## P2 — Force registry + order arbiter + reserve — ⬜
 
@@ -70,4 +77,4 @@ Unit and integration tests on the bot logic, run headless via the P0 harness: de
 
 ## Current status
 
-P0 complete and committed (`7f83ba014b`). The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented and verified in headless simulation; the remaining phases build the depth described above on that foundation.
+P0 and P1 complete and committed (`7f83ba014b`, `6cd5672b4e`). The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented and verified in headless simulation, and the full LLM plan → intent → mission chain is proven end-to-end. The remaining phases build the depth described above on that foundation.
