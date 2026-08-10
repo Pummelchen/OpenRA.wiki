@@ -11,7 +11,7 @@ The linchpin: an engine-side API that runs a full skirmish world with no rendere
 - `OpenRA.Game/HeadlessSkirmish.cs` — public entry point that builds a lobby of bot clients (plus the admin observer the engine requires), creates the world, and ticks it through the normal order pipeline.
 - `OpenRA.Mods.Common/UtilityCommands/SimulateCommand.cs` — `--simulate MAP=<uid|path> [BOTS] [TEAMS] [TICKS] [SEED] [BOT]`.
 - Verified: 4v4 / 1v1 / 2v1 runs complete with all bots enabled; deterministic per seed; natural game over + winners reported; per-team LLM consultations with the radar image attached; 9000 ticks in ~37 s wall time.
-- Also surfaced and fixed six real bugs (see the P0 commit `7f83ba014b`): external brain never consulted the model (integer overflow in consultation pacing), missing `/decide` suffix, radar capture out-of-bounds on offset maps, position-less Player actors crashing intel/force/strength loops, game-over never firing headless (delayed actions), and the plan cache not being scoped per team.
+- Also surfaced and fixed seven real bugs (see the P0 commit `7f83ba014b`): external brain never consulted the model (integer overflow in consultation pacing), missing `/decide` suffix, radar capture out-of-bounds on offset maps, position-less Player actors crashing intel/force/strength loops, game-over never firing headless (delayed actions), the plan cache not being scoped per team — and, most importantly, **bot orders were silently dropped** (`f0c3252149`): the harness never set `BotControllerClientIndex`, so `ValidateOrder` rejected every bot order. Until this was fixed in P2 verification, the bots made decisions but nothing ever executed. With the fix, MCVs deploy, bases build, and full-scale battles play out.
 
 Unblocks: self-play, batch evaluation, scenario testing, automated tests (P9), self-play training (P10).
 
@@ -26,11 +26,14 @@ Validate the AI with the full model stack running. Everything verifiable without
 
 The remaining GUI-side validation (visual check of the radar image quality, game feel, audio, resource behavior over long sessions) is a short manual session: launch `ai/run.sh`, play a 4v4 skirmish against 8 AI bots, and watch `tail -f ai/brain.log` plus the telemetry log — the LLM flow is now fully visible there.
 
-## P2 — Force registry + order arbiter + reserve — ⬜
+## P2 — Force registry + order arbiter + reserve — ✅ complete (2026-08-10)
 
-- **Force registry**: central, team-wide accounting of every unit and building (per-owner class counts, strength, readiness, center) — the deterministic backbone the commander reasons over.
-- **Order arbiter**: prevents conflicting orders on the same unit when several mission types (attack, feint, transport, retreat) are active — one authority decides what each unit does.
-- **Reserve**: an uncommitted strategic reserve that is only committed when the commander commits it; base defense and economy are never drained by raids.
+- **Force registry**: the coalition blackboard's per-owner force groups (class counts, strength, readiness, center) — with the order pipeline fixed, they now reflect the real armies (coalition strength grows 4 → 94 over a 4v4).
+- **Order arbiter** (commit `4db5ec04ec`): missions claim their units in priority order every tick — retreat > base defense > team retreat > counter > transport payload > feint > attack wave > reinforcement. No unit ever receives conflicting orders; this fixed the feint being overwritten by the same-tick attack wave, and reinforcement can no longer strip wave units.
+- **Reserve**: `1/ReserveFraction` of the army is held uncommitted and only released for a decisive push — committed when the scouted enemy is at most `CommitReserveRatio` of our force. Zero scouts means fog, not weakness. Base defense still uses the whole army.
+- **Telemetry**: waves, feints, and reserve commits are logged for the monitor.
+
+Verified headless on shattered-mountain (a real skirmish map — drop-zone is a drop-in map with no economy and was the wrong test map): 18 000 ticks (12 sim-minutes), 857 actors, 3 683 waves of 6–26 units with the exact `army − army/4` reserve held back, 490 feints running independently of the main waves, 56 reserve commits, and no crashes (ScreenShaker null-renderer guard, `937f593923`).
 
 ## P3 — LLM context compression + tool interface — ⬜
 
@@ -77,4 +80,4 @@ Unit and integration tests on the bot logic, run headless via the P0 harness: de
 
 ## Current status
 
-P0 and P1 complete and committed (`7f83ba014b`, `6cd5672b4e`). The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented and verified in headless simulation, and the full LLM plan → intent → mission chain is proven end-to-end. The remaining phases build the depth described above on that foundation.
+P0, P1, and P2 complete. The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented; the headless harness now drives real full-scale battles (bases, production, waves, feints, reserves) and the LLM plan → intent → mission → execution chain is proven end-to-end. The remaining phases build the depth described above on that foundation.
