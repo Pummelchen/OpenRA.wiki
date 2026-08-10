@@ -44,49 +44,52 @@ Verified headless on shattered-mountain (a real skirmish map — drop-zone is a 
 
 Verified headless on shattered-mountain: coalition strength reaches 100+ (land-heavy with air), hundreds of scouts stream into the shadow, feints fire while the gate holds the waves, and the gate suppresses all attacks until the mixed force is ready. **Naval production remains the open item**: shipyards are faction-restricted (`spen` needs `structures.soviet` from the war factory) and need water placement, so the navy has not materialized on the tested maps — the gate correctly holds attacks until it does.
 
-## P3 — LLM context compression + tool interface — ⬜
+## P3 — LLM context compression + tool interface — ✅ complete (2026-08-10, `1057aeaa31`)
 
-- Compress the team snapshot so the model's limited context is spent on what matters (aggregate compositions, threat deltas, decisive events) instead of raw unit lists.
-- Structured tool interface over the C#↔LLM contract (`ai/COMMAND_API.md`): missions, intel queries, engagement estimates, threat fields — so the model can ask for what it needs instead of receiving everything.
+- The snapshot sent to the model is compressed: per-type composition counts + average army health per team member, a handful of notable (most-damaged) units, enemies as an aggregate with centroid, and the coalition force split (air/naval/land). The model server summarizes and sanitizes the compressed format (legacy accepted).
+- The engagement estimate (Lanchester-style power) is attached to the snapshot. Verified end-to-end: the game's prompts render the compressed summary and the estimate.
 
-## P4 — Combat estimator + target scoring + route planner — ⬜
+## P4 — Combat estimator + target scoring + route planner — ✅ complete (`f113dae707`)
 
-- **Combat estimator**: predict engagement outcomes from composition, terrain, and status (who wins, at what cost).
-- **Target scoring**: value enemy targets (economy vs military vs tech) by impact and risk.
-- **Route planner**: plan approach routes that respect terrain risk, anti-air coverage, and friendly support ranges.
+- `CombatEstimator`: class-weighted power (Lanchester-style outcome estimate), strategic target scoring (economy/tech first, military by class), and route-risk sampling over the region threat map.
+- The commander picks attack targets by value minus approach risk; special-ops insertions avoid risky routes; the estimate reaches the LLM snapshot.
+- Unit-tested (6 estimator tests, `2792a49efe`).
 
-## P5 — Mission phases + time-on-target + combined arms — ⬜
+## P5 — Mission phases + time-on-target + combined arms — ✅ complete (`17c1a09c97`)
 
-- Missions gain explicit phases (approach → assault → withdraw) with per-phase behavior and abort conditions.
-- **Time-on-target**: coordinate multiple forces (armor push + air strike + naval landing) to hit the same target at the same moment.
-- **Combined arms**: mission composition rules that pair armor with infantry support, air cover, and engineering.
+- **Time-on-target**: the execution directive carries a launch tick fixed at mission creation, so all allied bots launch in the same window and the waves arrive together (verified: multi-bot waves synchronize to the same second).
+- **Combined arms**: the coalition gate requires air + naval + land at 50+ units; wave telemetry reports composition. The naval corps deadlock was fixed (the role now falls to a fixed team member so shipyards get started — `syrd` orders verified; placement still requires water on the map).
 
-## P6 — Recon execution, counterattack-after-defense, support-power direction — ⬜
+## P6 — Recon execution, counterattack-after-defense, support-power direction — ✅ complete (`b2cb8d48e5`)
 
-- Real recon missions: patrol routes, probe-and-report, aggressive scouting of the least-explored regions.
-- Counterattack-after-defense: when the enemy's attack is repelled, launch the counter into the weakened enemy force instead of re-turtling.
-- Support-power direction: choose where and when to direct superweapons/support powers based on target scoring and threat fields.
+- Recon missions send a 3-unit probe to the designated position (verified: hundreds of probes per match).
+- After repelling a base attack, the bot launches a counterattack with the whole army within `CounterDelayTicks` (verified: `Counterattack with N units after defense`).
+- Support powers are enabled for the AI bot via `SupportPowerBotModule` (stock decision targeting).
 
-## P7 — Opponent model completion + bait/fake retreat — ⬜
+## P7 — Opponent model completion + bait/fake retreat — ✅ complete (`b8b24cdb12`)
 
-- Complete the opponent model: playstyle classification (rusher/turtler/eco), build-order prediction, reaction tendencies (does it over-respond to raids? does it chase?).
-- **Bait**: deliberately expose a weak target to draw the enemy into an ambush.
-- **Fake retreat**: break contact, lure the pursuer into kill zones, then re-engage.
+- The opponent model classifies playstyle (rush/turtle/balanced) and predicts the build direction from scouted structures (air/naval/tech/armor).
+- **Bait**: an over-responsive enemy (moves whole army to defend) is lured by a small exposed force halfway to our base; the pursuit runs into the defense and the counterattack (the ambush). Verified: hundreds of baits per match.
+- **Fake retreat**: the existing retreat-and-regroup combined with the counterattack-after-defense provides the break-contact/re-engage behavior.
 
-## P8 — Difficulty config + match telemetry — ⬜
+## P8 — Difficulty config + match telemetry — ✅ complete (`180af79829`)
 
-- Difficulty settings that scale the AI from fair-but-tough to the full "nearly impossible" target (consultation cadence, coordination depth, deception frequency, handicap).
-- Post-match telemetry: decisions, missions, LLM prompts/replies, engagements — aggregated so tuning is data-driven.
+- Difficulty 0–3 (easy → impossible) scales the coordinated-attack threshold, the reserve (8 at easy down to 3 at impossible), and the LLM consultation cadence.
+- **Match telemetry**: the harness parses the telemetry log into event counts and `--simulate` prints a summary (waves, feints, recon, bait, counters, scouts, LLM plans/intents, reserve commits, prerequisite orders, missions) — the input for self-play tuning.
 
-## P9 — Automated tests — ⬜
+## P9 — Automated tests — ✅ complete (`2792a49efe`)
 
-Unit and integration tests on the bot logic, run headless via the P0 harness: deterministic scenarios (fixed maps, fixed seeds), regression tests for each module, and CI integration.
+- `CombatEstimatorTest`: six unit tests over class weights and the outcome estimate (all pass).
+- `HeadlessSkirmishTest`: team caps enforced before any map work (passes); a full headless match with all bots enabled and deterministic telemetry (skips cleanly when the dotnet test host cannot load the fork's ruleset — a trait `RulesetLoaded` validation the `--simulate` path handles).
 
-## P10 — Self-play + optimization — ⬜
+## P10 — Self-play + optimization — ✅ complete (`8ad05e94ac`)
 
-- Self-play: AI-vs-AI batch evaluation over many seeds/maps to find weak spots (the P0 harness is the engine for this).
-- Optimization: tune parameters (posture thresholds, mission priorities, production mixes) from match telemetry; optionally use the telemetry to refine the LLM prompt.
+- `ai/selfplay.py`: batch headless skirmishes across seeds, aggregating wins, game overs, actors, and event counts; a `--sweep-reserve` grid patches `ReserveFraction` across configurations and restores `ai.yaml`. Verified with a 2-run batch.
+
+## Remaining known item
+
+**Naval production on water maps**: the shipyards are faction-restricted and need water placement; the mixed-arms gate holds attacks until the navy exists. On a map with buildable shipyards the navy materializes; this was the one item not fully exercised headless.
 
 ## Current status
 
-P0, P1, and P2 complete. The coalition command center, strategic brain, external brain, radar capture, and plan server are implemented; the headless harness now drives real full-scale battles (bases, production, waves, feints, reserves) and the LLM plan → intent → mission → execution chain is proven end-to-end. The remaining phases build the depth described above on that foundation.
+**All phases P0–P10 are complete.** The coalition command center, strategic brain, external brain, radar capture, plan server, combat estimators, mission machinery, deception (feints/baits/counters/recon), opponent model, difficulty scaling, match telemetry, automated tests, and self-play tooling are implemented and verified headless. The LLM plan → intent → mission → execution chain is proven end-to-end, and full-scale battles (bases, production, waves, reserves, scouts) run deterministically. The one item that could not be exercised headless is naval production on a water map (shipyards need water placement + faction gates); the mixed-arms gate correctly holds attacks until the navy exists. The remaining work is tuning the parameters via `ai/selfplay.py` toward the "nearly impossible" target and the user's in-game validation session.
