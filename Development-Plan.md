@@ -35,6 +35,15 @@ The remaining GUI-side validation (visual check of the radar image quality, game
 
 Verified headless on shattered-mountain (a real skirmish map — drop-zone is a drop-in map with no economy and was the wrong test map): 18 000 ticks (12 sim-minutes), 857 actors, 3 683 waves of 6–26 units with the exact `army − army/4` reserve held back, 490 feints running independently of the main waves, 56 reserve commits, and no crashes (ScreenShaker null-renderer guard, `937f593923`).
 
+## Requested additions — coordinated attacks, suicide scouts, team caps (2026-08-10, commit `01768797bc`)
+
+- **Coordinated attack gate**: attack waves only launch once the coalition fields at least 50 units with all three arms present (air + naval + land). The coalition force summary (army/air/naval/land counts) is carried in the execution directive; stealth, diversion, and deception missions (feints, transports, special ops) are exempt and run regardless of the gate.
+- **Suicide scouts**: cheap infantry walk alone into distinct unexplored cells far from the base (`ScoutSquadSize` 25, `ScoutMinDistance` 40) — losing them is cheap and each uncovers a corridor of the map.
+- **Production**: prerequisite buildings (airfield/shipyard/tech chain) are ordered only when the building queue can actually build them (no more order floods), and every idle production queue produces in parallel so all arms are built instead of one pick monopolizing production.
+- **Team caps**: the harness accepts at most two teams and 8 bots per team.
+
+Verified headless on shattered-mountain: coalition strength reaches 100+ (land-heavy with air), hundreds of scouts stream into the shadow, feints fire while the gate holds the waves, and the gate suppresses all attacks until the mixed force is ready. **Naval production remains the open item**: shipyards are faction-restricted (`spen` needs `structures.soviet` from the war factory) and need water placement, so the navy has not materialized on the tested maps — the gate correctly holds attacks until it does.
+
 ## P3 — LLM context compression + tool interface — ⬜
 
 - Compress the team snapshot so the model's limited context is spent on what matters (aggregate compositions, threat deltas, decisive events) instead of raw unit lists.
