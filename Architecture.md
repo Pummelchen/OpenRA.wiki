@@ -26,12 +26,12 @@ All allied bots act on the same plan with no message passing:
 
 ## Engine-validated tool API
 
-The commander may call read-only engine endpoints (served by the game on a local port) instead of estimating mechanics: `estimate_engagement`, `plan_routes`, `score_targets`, `inspect_region/force/enemy_intelligence`, `get_opponent_model`, `get_uncertainties`, `get_recent_events`, `get_economy_state`, `get_global_summary`. Every call is validated against the live blackboard — unknown regions, forces, or capabilities are rejected with machine-readable codes — and every result is computed deterministically by the engine. The endpoint issues no orders, so it cannot desync or leak hidden state.
+The commander may call twenty read-only engine endpoints (served by the game on a local port) instead of estimating mechanics: intelligence (`get_global_summary`, `inspect_region`, `inspect_force`, `inspect_enemy_intelligence`, `get_recent_events`, `get_opponent_model`, `get_uncertainties`), analysis (`estimate_engagement`, `compare_force_packages`, `plan_routes`, `score_targets`, `estimate_enemy_response`, `find_attack_windows`, `find_special_ops_routes`), economy (`get_economy_state`, `get_production_state`), and status (`get_mission_status`, `get_force_readiness`, `get_transport_status`, `get_route_status`). Every call is validated against the live blackboard — unknown regions, forces, or capabilities are rejected with machine-readable codes — and every result is computed deterministically by the engine. Intelligence results carry an honesty status (observed / last-known / inferred / suspected) so fact is never silently conflated with inference. The endpoint issues no orders, so it cannot desync or leak hidden state.
 
 The full C#↔LLM contract (snapshot, intent, mission, threat-field, and tool schemas) is locked in `ai/COMMAND_API.md` in the repository.
 
 ## Determinism & testing
 
-- The headless harness (`--simulate`) runs complete skirmishes with no renderer: same seed → same outcome; winners, game-overs, and strategic telemetry are reported.
-- `ai/selfplay.py` batches headless matches across seeds and maps and sweeps parameters (e.g. reserve fraction) for tuning.
+- The headless harness (`--simulate`) runs complete skirmishes with no renderer: same seed → same outcome; winners, game-overs, and strategic telemetry are reported. Mixed self-play pits the coalition against scripted `rush`/`turtle`/`naval` bots.
+- `ai/selfplay.py` batches headless matches across seeds and maps, sweeps parameters (e.g. reserve fraction), checks cross-map overfitting, and correlates the predicted win ratio with actual outcomes.
 - Core subsystems are pure and unit-tested without a game world: map analysis, threat fields, route planning, combat estimation, target scoring, mission phases, transport state machine, opponent model, deception measurement, production contracts, difficulty axes, and the tool API.

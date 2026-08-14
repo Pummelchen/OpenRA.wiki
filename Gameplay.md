@@ -23,7 +23,7 @@ In a skirmish against the Supreme Allied Command AI, the opponent is not four se
 
 ## Difficulty configuration
 
-Difficulty is not a single knob. Five independent axes are configured in the AI bot's YAML (and legacy single-knob difficulty maps onto them):
+Difficulty is not a single knob. Six independent axes are configured in the AI bot's YAML (and legacy single-knob difficulty maps onto them):
 
 | Axis | What it controls |
 |---|---|
@@ -32,5 +32,6 @@ Difficulty is not a single knob. Five independent axes are configured in the AI 
 | Micro precision | How early damaged units are pulled back |
 | Coordination strength | How tightly the reserve and feints are managed |
 | Economic bonus | Fractional hidden income — **0 is a strictly fair game** |
+| Intelligence (fog advantage) | How much the bot sees: **0 = fair fog** (default), 2 = enemy structures always visible, 3 = omniscient |
 
-The reference "fair-but-brutal" configuration is extreme command quality and coordination, very high reaction speed and micro precision, and a 0% economic bonus under fair fog. The AI's default is designed to be **nearly impossible to beat by skilled human players** — not through cheats, but through discipline a human must match: deny scouting, feint back, counter-compose instead of chasing a favorite build, raid its economy, and force its coordination to break. A single human facing a full coalition on an even map is expected to lose far more often than win; lowering the axes scales the AI down for casual play.
+The reference "fair-but-brutal" configuration is extreme command quality and coordination, very high reaction speed and micro precision, a 0% economic bonus, and **fair fog (intelligence 0)**. The AI's default is designed to be **nearly impossible to beat by skilled human players** — not through cheats, but through discipline a human must match: deny scouting, feint back, counter-compose instead of chasing a favorite build, raid its economy, and force its coordination to break. A single human facing a full coalition on an even map is expected to lose far more often than win; lowering the axes scales the AI down for casual play.
