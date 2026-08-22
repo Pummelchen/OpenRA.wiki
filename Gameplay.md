@@ -7,7 +7,7 @@ What the skilled human player is up against, and how the AI's difficulty is conf
 In a skirmish against the Supreme Allied Command AI, the opponent is not four separate bots:
 
 - **Coordinated combined arms** — armor pushes with infantry support, air cover, and naval landings timed to arrive together. The AI fights on several fronts at once; a human who fights "one front at a time" loses.
-- **Radar-grade map awareness** — the AI sees everything the team has explored and exploits that picture continuously, not in bursts.
+- **Radar-grade map awareness** — exact dots require current allied visibility; explored-but-hidden contacts remain only as decaying last-known snapshots. The AI exploits the honest picture continuously, not in bursts.
 - **Adaptive production** — it scouts composition and shifts production to counter it (anti-air against air, anti-armor against armor), pivoting fast by cancelling in-progress orders.
 - **Deception** — feints draw forces out of position, baits lure units into ambushes, and the real attack goes where the human was looking away. Whether a deception actually drew a response is measured; ignored deceptions are dropped, effective ones repeated.
 - **Special operations** — scarce assets are inserted behind the lines by transport into the least-observed regions; production, power, and tech are the targets.
@@ -34,4 +34,4 @@ Difficulty is not a single knob. Six independent axes are configured in the AI b
 | Economic bonus | Fractional hidden income — **0 is a strictly fair game** |
 | Intelligence (fog advantage) | How much the bot sees: **0 = fair fog** (default), 2 = enemy structures always visible, 3 = omniscient |
 
-The reference "fair-but-brutal" configuration is extreme command quality and coordination, very high reaction speed and micro precision, a 0% economic bonus, and **fair fog (intelligence 0)**. The AI's default is designed to be **nearly impossible to beat by skilled human players** — not through cheats, but through discipline a human must match: deny scouting, feint back, counter-compose instead of chasing a favorite build, raid its economy, and force its coordination to break. A single human facing a full coalition on an even map is expected to lose far more often than win; lowering the axes scales the AI down for casual play.
+The reference "fair-but-brutal" configuration is extreme command quality and coordination, very high reaction speed and micro precision, a 0% economic bonus, and **fair fog (intelligence 0)**. It is designed as the strongest fair preset, not as a guaranteed win in every seed or matchup. Fixed-seed headless evaluation compares both results and ground-truth combat exchange against scripted baselines; lowering the independent axes scales the AI down for casual play.
