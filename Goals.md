@@ -1,6 +1,6 @@
 # Goals
 
-What this project plans to achieve. The wiki intentionally does not track development progress — this page is the design contract: what the AI should be, what it may not do, and how success is measured.
+What this project plans to achieve. Development progress is tracked in one place, the [Project Tracker](Project-Tracker); this page is the design contract: what the AI should be, what it may not do, and how success is measured.
 
 ## Design targets
 

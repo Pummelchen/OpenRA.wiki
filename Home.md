@@ -6,6 +6,7 @@ The project's goal is an AI that is **nearly impossible to beat by skilled human
 
 ## Pages
 
+- [[Project Tracker|Project-Tracker]] — the one table of open work
 - [[Goals|Goals]] — what the project plans to achieve: design targets, fairness rules, and the capability roadmap
 - [[Architecture|Architecture]] — how the AI is designed: a hybrid LLM commander with a deterministic tactical engine, a shared coalition world model, fog-of-war honesty, and engine-validated tools
 - [[Gameplay|Gameplay]] — what the skilled human player is up against, and how difficulty is configured
