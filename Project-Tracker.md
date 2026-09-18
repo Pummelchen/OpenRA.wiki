@@ -2,6 +2,8 @@
 
 Standard: [Task table standard](https://github.com/Pummelchen/OpenRA/blob/main/docs/task-table-standard.md).
 
+Audit register (deliberate exception to the table-only rule, kept in the repository and not copied here): [804-requirement audit table](https://github.com/Pummelchen/OpenRA/blob/main/AUDIT_TABLE.md) · [audit report](https://github.com/Pummelchen/OpenRA/blob/main/AUDIT_REPORT.md) · [audit method](https://github.com/Pummelchen/OpenRA/blob/main/AUDIT_METHOD.md).
+
 ## Tasks
 
 | ID | Task | Type | Area | Size | Status | Owner | Next step |
